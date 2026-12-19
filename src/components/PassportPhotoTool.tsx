@@ -80,7 +80,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
   const [edge, setEdge] = useState(50);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [showSheet, setShowSheet] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false); const [tick, setTick] = useState(0); const [showRewarded, setShowRewarded] = useState(false); const [rewardedMsg, setRewardedMsg] = useState(''); const pendingRef = useRef<(() => void) | null>(null);
   const sourceRef = useRef<HTMLCanvasElement | null>(null);
   const maskRef = useRef<HTMLCanvasElement | null>(null);
   const compositeRef = useRef<HTMLCanvasElement | null>(null);
@@ -145,14 +145,14 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
     const prev = previewRef.current; if (prev) { prev.width = mmPx(size.w) * 2; prev.height = mmPx(size.h) * 2; drawPhoto(prev.getContext('2d')!, prev.width, prev.height); }
     if (showSheet && sheetRef.current) { const s = sheetCanvas(0.5); sheetRef.current.width = s.width; sheetRef.current.height = s.height; sheetRef.current.getContext('2d')!.drawImage(s, 0, 0); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasPhoto, colorId, edge, zoom, offset, sizeId, showSheet]);
+  }, [hasPhoto, colorId, edge, zoom, offset, sizeId, showSheet, tick]);
 
   async function acceptCanvas(canvas: HTMLCanvasElement) {
     sourceRef.current = canvas; maskRef.current = null; compositeRef.current = canvas;
     setZoom(1); setOffset({ x: 0, y: 0 }); setHasPhoto(true); setNotice(''); setBusy('Preparing your photo and cleaning the background…');
     try { maskRef.current = await segmentPerson(canvas); setColorId('white'); setNotice('Background cleaned. Choose any background colour below, then drag the photo to align your face.'); }
     catch { maskRef.current = null; setColorId('original'); setNotice('We could not clean the background cleanly, so your original photo is shown unchanged. Try a photo with your face and shoulders clearly visible.'); }
-    finally { setBusy(''); }
+    finally { setBusy(''); setTick((t) => t + 1); }
   }
   async function onFile(file: File | undefined) { if (!file) return; setBusy('Opening your photo at full quality…'); try { await acceptCanvas(await fileToCanvas(file)); } catch { setBusy(''); setNotice('That photo could not be opened. Please try a JPG, PNG or HEIC photo.'); } }
   async function openCamera() {
@@ -162,7 +162,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
   }
   function closeCamera() { streamRef.current?.getTracks().forEach((t) => t.stop()); streamRef.current = null; setCameraOpen(false); }
   async function capture() { const v = videoRef.current; if (!v || !v.videoWidth) return; const c = makeCanvas(v.videoWidth, v.videoHeight); const ctx = c.getContext('2d')!; ctx.translate(c.width, 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0); closeCamera(); await acceptCanvas(c); }
-  function downloadSingle() { singleCanvas().toBlob((b) => { if (b) saveBlob(b, `scanly-passport-photo-${size.w}x${size.h}mm.jpg`); }, 'image/jpeg', 0.96); }
+  function requestDownload(fn: () => void) { const n = Number(localStorage.getItem('scanly-download-count') || '0'); if (n >= 1) { pendingRef.current = fn; setRewardedMsg(''); setShowRewarded(true); return; } localStorage.setItem('scanly-download-count', String(n + 1)); fn(); } function downloadSingle() { singleCanvas().toBlob((b) => { if (b) saveBlob(b, `scanly-passport-photo-${size.w}x${size.h}mm.jpg`); }, 'image/jpeg', 0.96); }
   function downloadSheetJpg() { sheetCanvas(1).toBlob((b) => { if (b) saveBlob(b, 'scanly-passport-photo-a4-sheet.jpg'); }, 'image/jpeg', 0.96); }
   async function downloadSheetPdf() { const { jsPDF } = await import('jspdf'); const img = sheetCanvas(1).toDataURL('image/jpeg', 0.96); const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }); pdf.addImage(img, 'JPEG', 0, 0, 297, 210); saveBlob(pdf.output('blob'), 'scanly-passport-photo-a4-sheet.pdf'); }
   const sheetLabel = `8 copies · ${size.w} × ${size.h} mm${size.note ? ` (${size.note})` : ''} · Landscape A4`;
@@ -227,9 +227,9 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
           </section>
           <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
             <h2 className="text-xl font-bold text-slate-900">Download</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">Download one sharp passport photo, or a print sheet with eight copies on landscape A4.</p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">Download one sharp passport photo, or a print sheet with eight copies on landscape A4. Your first download is free. Your second download is on Rewarded: watch a rewarded ad to download again.</p>{showRewarded && (<div className="mt-4 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200"><p className="font-bold text-slate-900">Second download — Rewarded</p><p className="mt-1 text-sm leading-6 text-slate-600">Your first download was free. Watch a rewarded ad to download again and support Scanly.</p>{rewardedMsg && <p className="mt-2 text-sm font-semibold text-amber-900">{rewardedMsg}</p>}<div className="mt-3 flex flex-wrap gap-3"><button onClick={() => setRewardedMsg('Rewarded ads are not available yet, so you can continue to your download now.')} className="rounded-full bg-amber-500 px-5 py-3 font-bold text-white">Watch Rewarded Ad</button>{rewardedMsg && <button onClick={() => { const fn = pendingRef.current; setShowRewarded(false); if (fn) fn(); }} className="rounded-full bg-blue-600 px-5 py-3 font-bold text-white">Continue to Download</button>}</div></div>)}<p className="hidden"></p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <button onClick={downloadSingle} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-bold text-white"><Download className="h-5 w-5" /> Download Photo JPG</button>
+              <button onClick={() => requestDownload(downloadSingle)} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-bold text-white"><Download className="h-5 w-5" /> Download Photo JPG</button>
               <button onClick={() => setShowSheet((v) => !v)} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-bold text-white"><Printer className="h-5 w-5" /> {showSheet ? 'Hide A4 Print Sheet' : 'Preview A4 Print Sheet'}</button>
             </div>
             {showSheet && (
@@ -237,8 +237,8 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
                 <p className="text-center text-sm font-bold text-slate-800">{sheetLabel}</p>
                 <canvas ref={sheetRef} aria-label="A4 print sheet preview with 8 copies" className="mx-auto mt-3 block w-full max-w-3xl rounded-xl bg-white shadow-md ring-1 ring-slate-300" style={{ aspectRatio: '297 / 210' }} />
                 <div className="mt-4 flex flex-wrap justify-center gap-3">
-                  <button onClick={downloadSheetJpg} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-bold text-white"><Download className="h-5 w-5" /> Download Sheet JPG</button>
-                  <button onClick={() => void downloadSheetPdf()} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-bold text-white"><Download className="h-5 w-5" /> Download Sheet PDF</button>
+                  <button onClick={() => requestDownload(downloadSheetJpg)} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-bold text-white"><Download className="h-5 w-5" /> Download Sheet JPG</button>
+                  <button onClick={() => requestDownload(() => void downloadSheetPdf())} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-bold text-white"><Download className="h-5 w-5" /> Download Sheet PDF</button>
                 </div>
               </div>
             )}
