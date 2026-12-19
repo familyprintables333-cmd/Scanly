@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss"; .scanly-splash{animation:scanly-splash-out 1.5s ease forwards} .scanly-splash-logo{animation:scanly-logo-reveal .9s cubic-bezier(.22,1,.36,1) both} .scanly-scan-line{animation:scanly-scan-line 1.05s cubic-bezier(.65,0,.35,1) .08s both} @keyframes scanly-splash-out{0%,72%{opacity:1}100%{opacity:0;visibility:hidden}} @keyframes scanly-logo-reveal{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}} @keyframes scanly-scan-line{0%{top:4%;opacity:0}18%{opacity:1}82%{opacity:1}100%{top:94%;opacity:0}} @media (prefers-reduced-motion:reduce){.scanly-splash{display:none}.scanly-splash-logo,.scanly-scan-line{animation:none}} ::selection{background:#bae6fd;color:#082f49}
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
