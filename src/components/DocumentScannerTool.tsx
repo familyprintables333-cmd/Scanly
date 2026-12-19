@@ -414,7 +414,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
               Scan a Document Page
             </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed mb-8">
-              Capture receipts, forms, notes, or certificates with your camera or choose photos from your device, then straighten, enhance and download a clean PDF or JPG. including iPhone HEIC files. Corners are detected automatically so every page looks straight and clear.
+              Capture receipts, forms, notes, or certificates with your camera or choose photos from your device, then straighten, enhance and download a clean PDF or JPG. then straighten, enhance and download a clean PDF or JPG. including iPhone HEIC files. Corners are detected automatically so every page looks straight and clear.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-md mx-auto">
