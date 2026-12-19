@@ -319,23 +319,19 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
       />
 
       {/* Tool Header — subtitle wraps cleanly, never cut off */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 mb-5 border-b border-slate-200">
+      <div className="relative mb-6 flex flex-col gap-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#071426] via-[#0b2a52] to-[#0e4d7a] px-6 py-8 shadow-2xl shadow-sky-950/25 ring-1 ring-white/10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex items-start gap-3 min-w-0">
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors shrink-0 mt-0.5"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white backdrop-blur transition hover:bg-white/15"
             aria-label="Back to home"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              Document Scanner
-            </h1>
-            <p className="text-sm text-slate-600 leading-relaxed mt-0.5">
-              Use this free PDF scanner to crop, enhance, and scan to PDF or JPG directly on your device.
-            </p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-cyan-200">Document Scanner App · Free PDF Scanner</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Scan to PDF, beautifully clear</h1>
+            <p className="mt-3 max-w-2xl text-base leading-7 text-slate-200">Turn paper pages into a polished PDF — capture, straighten and enhance each page, then save a file that is ready to share.</p>
           </div>
         </div>
 
