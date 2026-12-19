@@ -78,7 +78,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
   }, []);
 
   const addCanvasAsPage = useCallback(
-    async (canvas: HTMLCanvasElement) => {
+    async (canvas: HTMLCanvasElement) => { setCameraOpen(false); setActiveTab('crop');
       setIsProcessing(true);
       setErrorMsg(null);
       try {
