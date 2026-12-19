@@ -1,1110 +1,263 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import {
-  Camera,
-  Upload,
-  ChevronLeft,
-  Download,
-  Eye,
-  EyeOff,
-  RotateCcw,
-  Printer,
-  Check,
-  ZoomIn,
-  Paintbrush,
-  Eraser,
-  X,
-  UserCheck,
-  Move,
-} from 'lucide-react';
-import { CameraModal } from './CameraModal';
-import {
-  PASSPORT_BG_OPTIONS,
-  PASSPORT_SIZES,
-  formatDimensions,
-  mmToPixels,
-  type PassportBgId,
-  type PassportSizeSpec,
-} from '../constants/passportSizes';
-import {
-  MASK_ANALYSIS_MAX_DIM,
-  buildA4SheetPdf,
-  computePortraitAlphaMask,
-  getNativePassportDimensions,
-  getSheetOrientationForSpec,
-  renderA4PrintSheet,
-  renderPassportPhoto,
-  type PortraitTransform,
-} from '../utils/passportProcessor';
-import {
-  canvasToBlob,
-  downloadBlob,
-  isSupportedImageFile,
-  loadOrientedImage,
-  sanitizeFileName,
-} from '../utils/fileHelpers';
+import { useEffect, useRef, useState } from 'react';
+import { Camera, Check, ChevronLeft, Download, Printer, RotateCcw, Upload, X } from 'lucide-react';
 
-interface PassportPhotoToolProps {
-  onBackHome: () => void;
+type SizeSpec = { id: string; label: string; w: number; h: number; note?: string };
+const SIZES: SizeSpec[] = [
+  { id: 'standard', label: 'Standard 35 × 45 mm — Pakistan, India, UK, EU/Schengen, Australia, Japan', w: 35, h: 45 },
+  { id: 'usa', label: 'USA 51 × 51 mm (2 × 2 in)', w: 51, h: 51, note: '2 × 2 in' },
+  { id: 'china', label: 'China 33 × 48 mm', w: 33, h: 48 },
+  { id: 'canada', label: 'Canada 50 × 70 mm', w: 50, h: 70 },
+  { id: 'uae', label: 'UAE 43 × 55 mm', w: 43, h: 55 },
+];
+const COLORS = [
+  { id: 'white', label: 'White', value: '#ffffff' },
+  { id: 'light-blue', label: 'Light Blue', value: '#dbeafe' },
+  { id: 'blue', label: 'Blue', value: '#2563eb' },
+  { id: 'dark-blue', label: 'Dark Blue', value: '#1e3a8a' },
+  { id: 'light-grey', label: 'Light Grey', value: '#e5e7eb' },
+  { id: 'grey', label: 'Grey', value: '#9ca3af' },
+  { id: 'red', label: 'Red', value: '#dc2626' },
+  { id: 'original', label: 'Original', value: 'original' },
+];
+const mmPx = (mm: number) => Math.round((mm / 25.4) * 300);
+function makeCanvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+async function fileToCanvas(file: File): Promise<HTMLCanvasElement> {
+  let blob: Blob = file;
+  if (/heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)) {
+    const mod: any = await import('heic2any');
+    const out = await mod.default({ blob: file, toType: 'image/jpeg', quality: 0.98 });
+    blob = Array.isArray(out) ? out[0] : out;
+  }
+  try {
+    const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' } as ImageBitmapOptions);
+    const c = makeCanvas(bmp.width, bmp.height); c.getContext('2d')!.drawImage(bmp, 0, 0); bmp.close(); return c;
+  } catch {
+    const url = URL.createObjectURL(blob);
+    try { const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); const c = makeCanvas(img.naturalWidth, img.naturalHeight); c.getContext('2d')!.drawImage(img, 0, 0); return c; } finally { URL.revokeObjectURL(url); }
+  }
+}
+let segPromise: Promise<any> | null = null;
+function loadSegmenter(): Promise<any> {
+  if (segPromise) return segPromise;
+  segPromise = new Promise((resolve, reject) => {
+    const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/';
+    const start = () => { try { const Seg = (window as any).SelfieSegmentation; const s = new Seg({ locateFile: (f: string) => base + f }); s.setOptions({ modelSelection: 1 }); resolve(s); } catch (e) { reject(e); } };
+    if ((window as any).SelfieSegmentation) { start(); return; }
+    const script = document.createElement('script'); script.src = base + 'selfie_segmentation.js'; script.crossOrigin = 'anonymous'; script.onload = start; script.onerror = () => reject(new Error('load failed')); document.head.appendChild(script);
+  });
+  return segPromise;
+}
+async function segmentPerson(source: HTMLCanvasElement): Promise<HTMLCanvasElement> {
+  const seg = await loadSegmenter();
+  const scale = Math.min(1, 1024 / Math.max(source.width, source.height));
+  const input = makeCanvas(source.width * scale, source.height * scale);
+  input.getContext('2d')!.drawImage(source, 0, 0, input.width, input.height);
+  const mask = await new Promise<HTMLCanvasElement>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error('timeout')), 30000);
+    seg.onResults((r: any) => { window.clearTimeout(timer); const m = makeCanvas(input.width, input.height); m.getContext('2d')!.drawImage(r.segmentationMask, 0, 0, m.width, m.height); resolve(m); });
+    seg.send({ image: input }).catch((e: any) => { window.clearTimeout(timer); reject(e); });
+  });
+  const ctx = mask.getContext('2d')!; const data = ctx.getImageData(0, 0, mask.width, mask.height); let person = 0;
+  for (let i = 0; i < data.data.length; i += 4) { if (data.data[i] > 128) person++; }
+  const ratio = person / (mask.width * mask.height);
+  if (ratio < 0.04 || ratio > 0.93) throw new Error('no clear person');
+  return mask;
+}
+function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isIOS) { window.open(url, '_blank'); window.setTimeout(() => URL.revokeObjectURL(url), 60000); return; }
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-const DEFAULT_TRANSFORM: PortraitTransform = {
-  zoom: 1.05,
-  offsetX: 0,
-  offsetY: 0,
-  brightness: 0,
-  contrast: 0,
-};
-
-export function PassportPhotoTool({ onBackHome }: PassportPhotoToolProps) {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const frameRef = useRef<HTMLDivElement | null>(null);
-  const dragStateRef = useRef<{
-    startX: number;
-    startY: number;
-    origOffsetX: number;
-    origOffsetY: number;
-    pointerId: number;
-  } | null>(null);
-
-  const [sourceCanvas, setSourceCanvas] = useState<HTMLCanvasElement | null>(null);
-  const [cutoutCanvas, setCutoutCanvas] = useState<HTMLCanvasElement | null>(null);
-  const [selectedSpecId, setSelectedSpecId] = useState<string>('standard');
-  const [bgId, setBgId] = useState<PassportBgId>('white');
-  const [sensitivity, setSensitivity] = useState<number>(44);
-  const [showFaceGuide, setShowFaceGuide] = useState<boolean>(true);
-  const [transform, setTransform] = useState<PortraitTransform>(DEFAULT_TRANSFORM);
-  const [fileName, setFileName] = useState<string>('Scanly-Passport-Photo');
-
-  // Manual touch-up brush on the analysis mask grid
-  const [touchUpMode, setTouchUpMode] = useState<'none' | 'keep' | 'remove'>('none');
-  const [manualMask, setManualMask] = useState<Uint8Array | null>(null);
-  const [maskDims, setMaskDims] = useState<{ w: number; h: number } | null>(null);
-  const [maskRevision, setMaskRevision] = useState(0);
-  const isPaintingRef = useRef(false);
-  const touchUpCanvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  // UI state
-  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
+  const [sizeId, setSizeId] = useState('standard');
+  const [colorId, setColorId] = useState('white');
+  const [hasPhoto, setHasPhoto] = useState(false);
+  const [busy, setBusy] = useState('');
+  const [notice, setNotice] = useState('');
+  const [zoom, setZoom] = useState(1);
+  const [edge, setEdge] = useState(50);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [showSheet, setShowSheet] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [sheetModalUrl, setSheetModalUrl] = useState<string | null>(null);
-  const [sheetOrientation, setSheetOrientation] = useState<'portrait' | 'landscape'>('portrait');
+  const sourceRef = useRef<HTMLCanvasElement | null>(null);
+  const maskRef = useRef<HTMLCanvasElement | null>(null);
+  const compositeRef = useRef<HTMLCanvasElement | null>(null);
+  const previewRef = useRef<HTMLCanvasElement | null>(null);
+  const sheetRef = useRef<HTMLCanvasElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const dragRef = useRef<{ x: number; y: number } | null>(null);
+  const size = SIZES.find((s) => s.id === sizeId) || SIZES[0];
+  const color = COLORS.find((c) => c.id === colorId) || COLORS[0];
 
-  const spec: PassportSizeSpec = useMemo(
-    () => PASSPORT_SIZES.find((s) => s.id === selectedSpecId) ?? PASSPORT_SIZES[0],
-    [selectedSpecId]
-  );
-
-  const bgOption = useMemo(
-    () => PASSPORT_BG_OPTIONS.find((b) => b.id === bgId) ?? PASSPORT_BG_OPTIONS[0],
-    [bgId]
-  );
-
-  const showToast = useCallback((msg: string) => {
-    setFeedback(msg);
-    setTimeout(() => {
-      setFeedback((curr) => (curr === msg ? null : curr));
-    }, 2600);
-  }, []);
-
-  // Lock body scroll while A4 preview modal is open
+  function buildComposite() {
+    const src = sourceRef.current; if (!src) return;
+    if (color.value === 'original' || !maskRef.current) { const c = makeCanvas(src.width, src.height); c.getContext('2d')!.drawImage(src, 0, 0); compositeRef.current = c; return; }
+    const mask = maskRef.current; const mctx = mask.getContext('2d')!;
+    const img = mctx.getImageData(0, 0, mask.width, mask.height);
+    const alpha = makeCanvas(mask.width, mask.height); const actx = alpha.getContext('2d')!; const out = actx.createImageData(mask.width, mask.height);
+    const threshold = 0.28 + (edge / 100) * 0.34;
+    for (let i = 0; i < img.data.length; i += 4) { const v = img.data[i] / 255; const a = Math.max(0, Math.min(1, (v - threshold) / 0.22)); out.data[i] = 255; out.data[i + 1] = 255; out.data[i + 2] = 255; out.data[i + 3] = Math.round(a * 255); }
+    actx.putImageData(out, 0, 0);
+    const person = makeCanvas(src.width, src.height); const pctx = person.getContext('2d')!;
+    pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = 'high';
+    pctx.drawImage(src, 0, 0); pctx.globalCompositeOperation = 'destination-in'; pctx.drawImage(alpha, 0, 0, src.width, src.height);
+    const result = makeCanvas(src.width, src.height); const rctx = result.getContext('2d')!;
+    rctx.fillStyle = color.value; rctx.fillRect(0, 0, result.width, result.height); rctx.drawImage(person, 0, 0);
+    compositeRef.current = result;
+  }
+  function cropRect() {
+    const src = sourceRef.current!; const aspect = size.w / size.h; const srcAspect = src.width / src.height;
+    let cw = srcAspect > aspect ? src.height * aspect : src.width;
+    let ch = srcAspect > aspect ? src.height : src.width / aspect;
+    cw /= zoom; ch /= zoom;
+    const cx = Math.max(cw / 2, Math.min(src.width - cw / 2, src.width / 2 + offset.x * src.width));
+    const cy = Math.max(ch / 2, Math.min(src.height - ch / 2, src.height / 2 + offset.y * src.height));
+    return { x: cx - cw / 2, y: cy - ch / 2, w: cw, h: ch };
+  }
+  function drawPhoto(ctx: CanvasRenderingContext2D, w: number, h: number) {
+    const comp = compositeRef.current; if (!comp) return; const r = cropRect();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(comp, r.x, r.y, r.w, r.h, 0, 0, w, h);
+  }
+  function singleCanvas() {
+    const r = cropRect(); const w = Math.min(3000, Math.max(mmPx(size.w), Math.round(r.w))); const h = Math.round((w * size.h) / size.w);
+    const c = makeCanvas(w, h); drawPhoto(c.getContext('2d')!, w, h); return c;
+  }
+  function sheetCanvas(scale = 1) {
+    const W = Math.round(3508 * scale); const H = Math.round(2480 * scale);
+    const c = makeCanvas(W, H); const ctx = c.getContext('2d')!; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+    const pw = mmPx(size.w) * scale; const ph = mmPx(size.h) * scale;
+    const gapX = (W - pw * 4) / 5; const gapY = (H - ph * 2) / 3;
+    const photo = makeCanvas(mmPx(size.w), mmPx(size.h)); drawPhoto(photo.getContext('2d')!, photo.width, photo.height);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    for (let row = 0; row < 2; row++) for (let col = 0; col < 4; col++) {
+      const x = gapX + col * (pw + gapX); const y = gapY + row * (ph + gapY);
+      ctx.drawImage(photo, x, y, pw, ph); ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = Math.max(1, 2 * scale); ctx.strokeRect(x, y, pw, ph);
+    }
+    return c;
+  }
   useEffect(() => {
-    if (!sheetModalUrl) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [sheetModalUrl]);
+    if (!hasPhoto) return; buildComposite();
+    const prev = previewRef.current; if (prev) { prev.width = mmPx(size.w) * 2; prev.height = mmPx(size.h) * 2; drawPhoto(prev.getContext('2d')!, prev.width, prev.height); }
+    if (showSheet && sheetRef.current) { const s = sheetCanvas(0.5); sheetRef.current.width = s.width; sheetRef.current.height = s.height; sheetRef.current.getContext('2d')!.drawImage(s, 0, 0); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasPhoto, colorId, edge, zoom, offset, sizeId, showSheet]);
 
-  const handleNewSourceCanvas = useCallback(
-    (canvas: HTMLCanvasElement) => {
-      setSourceCanvas(canvas);
-      setTransform(DEFAULT_TRANSFORM);
-      setTouchUpMode('none');
-      setErrorMsg(null);
-
-      const scale = Math.min(1, MASK_ANALYSIS_MAX_DIM / Math.max(canvas.width, canvas.height));
-      const mw = Math.max(40, Math.round(canvas.width * scale));
-      const mh = Math.max(40, Math.round(canvas.height * scale));
-      setMaskDims({ w: mw, h: mh });
-      setManualMask(new Uint8Array(mw * mh));
-      setMaskRevision((r) => r + 1);
-      showToast('Photo ready. Choose a size, background colour, and framing below.');
-    },
-    [showToast]
-  );
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (!isSupportedImageFile(file)) {
-      setErrorMsg('Please select a portrait photo (JPG, PNG, WebP, or iPhone HEIC).');
-      return;
-    }
-    setIsProcessing(true);
-    setErrorMsg(null);
-    try {
-      const loaded = await loadOrientedImage(file, null);
-      handleNewSourceCanvas(loaded.canvas);
-    } catch {
-      setErrorMsg('Could not read this photo. Please try a different image.');
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  // Recompute cutout matte when source, sensitivity, or manual brush mask changes
-  useEffect(() => {
-    if (!sourceCanvas || bgId === 'original') {
-      setCutoutCanvas(null);
-      return;
-    }
-
-    let cancelled = false;
-    setIsProcessing(true);
-
-    const timer = window.setTimeout(() => {
-      try {
-        const result = computePortraitAlphaMask(sourceCanvas, sensitivity, manualMask);
-        if (!cancelled) setCutoutCanvas(result);
-      } catch {
-        if (!cancelled) {
-          setErrorMsg('Could not separate the background cleanly. Try adjusting Edge Refinement.');
-        }
-      } finally {
-        if (!cancelled) setIsProcessing(false);
-      }
-    }, 35);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [sourceCanvas, bgId, sensitivity, maskRevision]);
-
-  // Draw lossless live preview directly to canvas at full native cropped resolution (zero JPEG re-compression!)
-  useEffect(() => {
-    const dest = previewCanvasRef.current;
-    if (!sourceCanvas || !dest) return;
-
-    const activeLayer = bgId === 'original' ? sourceCanvas : cutoutCanvas ?? sourceCanvas;
-    const dims = getNativePassportDimensions(
-      activeLayer.width,
-      activeLayer.height,
-      spec,
-      transform.zoom,
-      300
-    );
-
-    dest.width = dims.width;
-    dest.height = dims.height;
-    const ctx = dest.getContext('2d');
-    if (!ctx) return;
-
-    ctx.fillStyle = bgOption.hex ?? '#FFFFFF';
-    ctx.fillRect(0, 0, dims.width, dims.height);
-
-    const coverScale = Math.max(dims.width / activeLayer.width, dims.height / activeLayer.height);
-    const finalScale = coverScale * transform.zoom;
-    const drawW = Math.max(1, activeLayer.width * finalScale);
-    const drawH = Math.max(1, activeLayer.height * finalScale);
-    const drawX = (dims.width - drawW) / 2 + transform.offsetX * dims.width;
-    const drawY = (dims.height - drawH) / 2 + transform.offsetY * dims.height;
-
-    if (Math.abs(finalScale - 1) < 0.005) {
-      ctx.imageSmoothingEnabled = false;
-    } else {
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-    }
-    ctx.drawImage(activeLayer, drawX, drawY, drawW, drawH);
-
-    // Apply pixel-based brightness/contrast ONLY when sliders differ from 0 (leaves original untouched!)
-    if (transform.brightness !== 0 || transform.contrast !== 0) {
-      const img = ctx.getImageData(0, 0, dims.width, dims.height);
-      const d = img.data;
-      const bOffset = transform.brightness * 1.9;
-      const cVal = transform.contrast * 1.5;
-      const cFactor = (259 * (cVal + 255)) / (255 * (259 - cVal));
-      for (let i = 0; i < d.length; i += 4) {
-        d[i] = Math.min(255, Math.max(0, Math.round(cFactor * (d[i] - 128) + 128 + bOffset)));
-        d[i + 1] = Math.min(255, Math.max(0, Math.round(cFactor * (d[i + 1] - 128) + 128 + bOffset)));
-        d[i + 2] = Math.min(255, Math.max(0, Math.round(cFactor * (d[i + 2] - 128) + 128 + bOffset)));
-      }
-      ctx.putImageData(img, 0, 0);
-    }
-  }, [sourceCanvas, cutoutCanvas, spec, bgId, bgOption.hex, transform, touchUpMode]);
-
-  // Draw touch-up canvas overlay when Restore/Erase brush is active
-  useEffect(() => {
-    if (touchUpMode === 'none' || !sourceCanvas || !touchUpCanvasRef.current) return;
-    const activeLayer = cutoutCanvas ?? sourceCanvas;
-    const target = touchUpCanvasRef.current;
-    target.width = sourceCanvas.width;
-    target.height = sourceCanvas.height;
-    const ctx = target.getContext('2d');
-    if (!ctx) return;
-
-    ctx.fillStyle = bgOption.hex ?? '#FFFFFF';
-    ctx.fillRect(0, 0, target.width, target.height);
-    ctx.globalAlpha = 0.24;
-    ctx.drawImage(sourceCanvas, 0, 0);
-    ctx.globalAlpha = 1;
-    ctx.drawImage(activeLayer, 0, 0);
-  }, [touchUpMode, sourceCanvas, cutoutCanvas, bgOption.hex]);
-
-  const paintAtPointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!maskDims || !manualMask || touchUpMode === 'none') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    const ny = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
-    const cx = Math.round(nx * maskDims.w);
-    const cy = Math.round(ny * maskDims.h);
-    const radius = Math.max(10, Math.round(Math.min(maskDims.w, maskDims.h) * 0.048));
-    const val = touchUpMode === 'keep' ? 1 : 2;
-
-    for (let dy = -radius; dy <= radius; dy++) {
-      for (let dx = -radius; dx <= radius; dx++) {
-        if (dx * dx + dy * dy > radius * radius) continue;
-        const px = cx + dx;
-        const py = cy + dy;
-        if (px >= 0 && px < maskDims.w && py >= 0 && py < maskDims.h) {
-          manualMask[py * maskDims.w + px] = val;
-        }
-      }
-    }
-
-    const ctx = e.currentTarget.getContext('2d');
-    if (ctx && sourceCanvas) {
-      const bx = nx * e.currentTarget.width;
-      const by = ny * e.currentTarget.height;
-      const br = (radius / maskDims.w) * e.currentTarget.width;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(bx, by, br, 0, Math.PI * 2);
-      ctx.clip();
-      if (val === 1) {
-        ctx.drawImage(sourceCanvas, 0, 0);
-      } else {
-        ctx.fillStyle = bgOption.hex ?? '#FFFFFF';
-        ctx.fillRect(0, 0, e.currentTarget.width, e.currentTarget.height);
-      }
-      ctx.restore();
-    }
-  };
-
-  // Drag photo inside the frame
-  const handleFramePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!sourceCanvas || touchUpMode !== 'none') return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragStateRef.current = {
-      startX: e.clientX,
-      startY: e.clientY,
-      origOffsetX: transform.offsetX,
-      origOffsetY: transform.offsetY,
-      pointerId: e.pointerId,
-    };
-  };
-
-  const handleFramePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragStateRef.current;
-    const rect = frameRef.current?.getBoundingClientRect();
-    if (!drag || !rect || drag.pointerId !== e.pointerId) return;
-
-    const dx = (e.clientX - drag.startX) / rect.width;
-    const dy = (e.clientY - drag.startY) / rect.height;
-
-    setTransform((prev) => ({
-      ...prev,
-      offsetX: Math.max(-0.8, Math.min(0.8, drag.origOffsetX + dx)),
-      offsetY: Math.max(-0.8, Math.min(0.8, drag.origOffsetY + dy)),
-    }));
-  };
-
-  const handleFramePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStateRef.current?.pointerId === e.pointerId) {
-      try {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      } catch {
-        // Ignore
-      }
-      dragStateRef.current = null;
-    }
-  };
-
-  const buildSharpSingleCanvas = (): HTMLCanvasElement => {
-    if (!sourceCanvas) throw new Error('No photo loaded');
-    const activeLayer = bgId === 'original' ? sourceCanvas : cutoutCanvas ?? sourceCanvas;
-    return renderPassportPhoto(activeLayer, spec, bgOption.hex, transform, 300, true);
-  };
-
-  const handleDownloadSinglePhoto = async () => {
-    if (!sourceCanvas) return;
-    setIsProcessing(true);
-    try {
-      const cleanName = sanitizeFileName(fileName, 'Scanly-Passport-Photo');
-      const finalCanvas = buildSharpSingleCanvas();
-      const blob = await canvasToBlob(finalCanvas, 'image/jpeg', 1.0);
-      downloadBlob(blob, `${cleanName}-${spec.shortLabel}-${spec.widthMm}x${spec.heightMm}mm.jpg`);
-      showToast(`Saved original-quality photo (${finalCanvas.width} × ${finalCanvas.height} px).`);
-    } catch {
-      setErrorMsg('Could not export the passport size photo. Please try again.');
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  const handleOpenSheetPreview = () => {
-    if (!sourceCanvas) return;
-    setIsProcessing(true);
-    setTimeout(() => {
-      try {
-        const single = buildSharpSingleCanvas();
-        const { canvas, orientation } = renderA4PrintSheet(single, spec, 300);
-        setSheetOrientation(orientation);
-        setSheetModalUrl(canvas.toDataURL('image/jpeg', 0.98));
-      } catch {
-        setErrorMsg('Could not build the A4 print sheet.');
-      } finally {
-        setIsProcessing(false);
-      }
-    }, 25);
-  };
-
-  const handleDownloadA4Jpg = async () => {
-    if (!sourceCanvas) return;
-    setIsProcessing(true);
-    try {
-      const single = buildSharpSingleCanvas();
-      const { canvas } = renderA4PrintSheet(single, spec, 300);
-      const blob = await canvasToBlob(canvas, 'image/jpeg', 1.0);
-      const cleanName = sanitizeFileName(fileName, 'Scanly-Passport-Photo');
-      downloadBlob(blob, `${cleanName}-${spec.shortLabel}-A4-8-copies.jpg`);
-      showToast('Saved sharp A4 print sheet (8 copies, JPG).');
-    } catch {
-      setErrorMsg('Could not create A4 sheet JPG.');
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  const handleDownloadA4Pdf = () => {
-    if (!sourceCanvas) return;
-    setIsProcessing(true);
-    setTimeout(() => {
-      try {
-        const single = buildSharpSingleCanvas();
-        const { canvas, orientation } = renderA4PrintSheet(single, spec, 300);
-        const pdfBlob = buildA4SheetPdf(canvas, orientation);
-        const cleanName = sanitizeFileName(fileName, 'Scanly-Passport-Photo');
-        downloadBlob(pdfBlob, `${cleanName}-${spec.shortLabel}-A4-8-copies.pdf`);
-        showToast('Saved A4 print sheet (8 copies, PDF).');
-      } catch {
-        setErrorMsg('Could not create A4 sheet PDF.');
-      } finally {
-        setIsProcessing(false);
-      }
-    }, 20);
-  };
-
-  const handleResetTouchUp = () => {
-    if (!maskDims) return;
-    setManualMask(new Uint8Array(maskDims.w * maskDims.h));
-    setMaskRevision((r) => r + 1);
-    showToast('Brush touch-up reset.');
-  };
-
-  const nativeDims = sourceCanvas
-    ? getNativePassportDimensions(sourceCanvas.width, sourceCanvas.height, spec, transform.zoom, 300)
-    : { width: mmToPixels(spec.widthMm, 300), height: mmToPixels(spec.heightMm, 300) };
-  const outPxW = nativeDims.width;
-  const outPxH = nativeDims.height;
-  const expectedOrientation = getSheetOrientationForSpec(spec);
+  async function acceptCanvas(canvas: HTMLCanvasElement) {
+    sourceRef.current = canvas; maskRef.current = null; compositeRef.current = canvas;
+    setZoom(1); setOffset({ x: 0, y: 0 }); setHasPhoto(true); setNotice(''); setBusy('Preparing your photo and cleaning the background…');
+    try { maskRef.current = await segmentPerson(canvas); setColorId('white'); setNotice('Background cleaned. Choose any background colour below, then drag the photo to align your face.'); }
+    catch { maskRef.current = null; setColorId('original'); setNotice('We could not clean the background cleanly, so your original photo is shown unchanged. Try a photo with your face and shoulders clearly visible.'); }
+    finally { setBusy(''); }
+  }
+  async function onFile(file: File | undefined) { if (!file) return; setBusy('Opening your photo at full quality…'); try { await acceptCanvas(await fileToCanvas(file)); } catch { setBusy(''); setNotice('That photo could not be opened. Please try a JPG, PNG or HEIC photo.'); } }
+  async function openCamera() {
+    setCameraOpen(true);
+    try { const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1920 } }, audio: false }); streamRef.current = stream; if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play(); } }
+    catch { setNotice('Camera access was not allowed. You can upload a photo instead.'); setCameraOpen(false); }
+  }
+  function closeCamera() { streamRef.current?.getTracks().forEach((t) => t.stop()); streamRef.current = null; setCameraOpen(false); }
+  async function capture() { const v = videoRef.current; if (!v || !v.videoWidth) return; const c = makeCanvas(v.videoWidth, v.videoHeight); const ctx = c.getContext('2d')!; ctx.translate(c.width, 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0); closeCamera(); await acceptCanvas(c); }
+  function downloadSingle() { singleCanvas().toBlob((b) => { if (b) saveBlob(b, `scanly-passport-photo-${size.w}x${size.h}mm.jpg`); }, 'image/jpeg', 0.96); }
+  function downloadSheetJpg() { sheetCanvas(1).toBlob((b) => { if (b) saveBlob(b, 'scanly-passport-photo-a4-sheet.jpg'); }, 'image/jpeg', 0.96); }
+  async function downloadSheetPdf() { const { jsPDF } = await import('jspdf'); const img = sheetCanvas(1).toDataURL('image/jpeg', 0.96); const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }); pdf.addImage(img, 'JPEG', 0, 0, 297, 210); saveBlob(pdf.output('blob'), 'scanly-passport-photo-a4-sheet.pdf'); }
+  const sheetLabel = `8 copies · ${size.w} × ${size.h} mm${size.note ? ` (${size.note})` : ''} · Landscape A4`;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-12 animate-scanly-in">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*,.heic,.heif"
-        onChange={handleFileChange}
-        className="hidden"
-        aria-label="Upload portrait photo"
-      />
-
-      {/* Tool Header — full wrapping subtitle */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 mb-5 border-b border-slate-200">
-        <div className="flex items-start gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={onBackHome}
-            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors shrink-0 mt-0.5"
-            aria-label="Back to home"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              Passport Photo Maker
-            </h1>
-            <p className="text-sm text-slate-600 leading-relaxed mt-0.5">
-              Make a passport size photo online with standard photo sizes, clean backgrounds, and sharp 300 DPI print sheets.
-            </p>
-          </div>
+    <main className="mx-auto w-full max-w-5xl px-4 pb-40 pt-6 sm:px-6">
+      <button onClick={onBackHome} className="mb-4 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200"><ChevronLeft className="h-4 w-4" /> Home</button>
+      <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Passport Photo Maker</h1>
+      <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">Make a passport size photo online in minutes. Upload a portrait, edit the background of your photo to a clean plain colour, choose the correct size, and download a sharp print-ready file.</p>
+      <p className="mt-2 text-sm font-semibold text-slate-700">No sign-up required. No watermarks. Completely free.</p>
+      <ol className="mt-6 grid grid-cols-3 gap-2 text-center text-xs font-bold text-slate-700 sm:text-sm">
+        {['1. Upload', '2. Adjust', '3. Download'].map((s) => <li key={s} className="rounded-2xl bg-white px-2 py-3 shadow-sm ring-1 ring-slate-200">{s}</li>)}
+      </ol>
+      <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
+        <h2 className="text-xl font-bold text-slate-900">Upload your photo</h2>
+        <p className="mt-1 text-sm leading-6 text-slate-600">Use a clear front-facing photo with your face, hair and shoulders visible. JPG, PNG and HEIC photos are supported, including photos from an iPhone.</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-bold text-white shadow-sm"><Upload className="h-5 w-5" /> Upload Photo</button>
+          <button onClick={openCamera} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-bold text-white shadow-sm"><Camera className="h-5 w-5" /> Take a Selfie</button>
+          <input ref={fileRef} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
-
-        {sourceCanvas && (
-          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setCameraOpen(true)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white text-slate-900 hover:bg-slate-50 text-sm font-semibold transition-colors whitespace-nowrap"
-            >
-              <Camera className="w-4 h-4" />
-              <span>Take a Selfie</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#1D4ED8] text-white hover:bg-[#1E40AF] text-sm font-semibold transition-colors whitespace-nowrap"
-            >
-              <Upload className="w-4 h-4" />
-              <span>Change Photo</span>
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Clear Step Flow: Upload -> Adjust -> Download */}
-      <div className="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm mb-6" aria-label="Passport photo steps">
-        <span className="font-semibold text-[#1D4ED8]">1. Upload</span>
-        <span aria-hidden="true" className="text-slate-300">→</span>
-        <span className={sourceCanvas ? 'font-semibold text-[#1D4ED8]' : 'text-slate-400'}>
-          2. Adjust
-        </span>
-        <span aria-hidden="true" className="text-slate-300">→</span>
-        <span className={sourceCanvas ? 'font-semibold text-slate-700' : 'text-slate-400'}>
-          3. Download
-        </span>
-      </div>
-
-      {/* Inline Messages */}
-      {errorMsg && (
-        <div
-          role="alert"
-          className="mb-5 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800 flex items-center justify-between gap-3"
-        >
-          <span>{errorMsg}</span>
-          <button
-            type="button"
-            onClick={() => setErrorMsg(null)}
-            className="text-xs font-semibold underline shrink-0 min-h-[36px]"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
-
-      {feedback && (
-        <div
-          role="status"
-          className="mb-5 px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-sm text-[#1E3A8A] flex items-center gap-2"
-        >
-          <Check className="w-4 h-4 text-[#1D4ED8] shrink-0" />
-          <span>{feedback}</span>
-        </div>
-      )}
-
-      {/* EMPTY STATE */}
-      {!sourceCanvas ? (
-        <div className="max-w-2xl mx-auto py-4 sm:py-10">
-          <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-10 text-center">
-            <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
-              <UserCheck className="w-8 h-8" />
+        {busy && <p className="mt-4 rounded-2xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800">{busy}</p>}
+        {notice && <p className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-900">{notice}</p>}
+      </section>
+      {hasPhoto && (
+        <>
+          <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
+            <h2 className="text-xl font-bold text-slate-900">Adjust your photo</h2>
+            <p className="mt-1 text-sm leading-6 text-slate-600">Drag the photo inside the frame to align your face. The photo fills the frame edge to edge and stays at full sharpness.</p>
+            <div className="mt-5 flex justify-center">
+              <canvas ref={previewRef} aria-label="Passport photo preview" className="w-full max-w-[320px] cursor-move touch-none rounded-xl shadow-md ring-1 ring-slate-300" style={{ aspectRatio: `${size.w} / ${size.h}` }}
+                onPointerDown={(e) => { dragRef.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
+                onPointerMove={(e) => { if (!dragRef.current || !sourceRef.current) return; const rect = (e.target as HTMLElement).getBoundingClientRect(); const r = cropRect(); const dx = e.clientX - dragRef.current.x; const dy = e.clientY - dragRef.current.y; dragRef.current = { x: e.clientX, y: e.clientY }; setOffset((o) => ({ x: o.x - (dx / rect.width) * (r.w / sourceRef.current!.width), y: o.y - (dy / rect.height) * (r.h / sourceRef.current!.height) })); }}
+                onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} />
             </div>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 mb-2">
-              Make a Passport Size Photo Online
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed mb-8">
-              Take a front-facing selfie against a plain wall or upload a portrait, including iPhone HEIC photos. Edit background of photo colours cleanly and download a sharp single photo or an A4 sheet with 8 copies.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-md mx-auto">
-              <button
-                type="button"
-                onClick={() => setCameraOpen(true)}
-                disabled={isProcessing}
-                className="inline-flex items-center justify-center gap-2.5 min-h-[52px] px-5 rounded-2xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-base font-semibold shadow-sm transition-colors disabled:opacity-60"
-              >
-                <Camera className="w-5 h-5" />
-                <span>Take a Selfie</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isProcessing}
-                className="inline-flex items-center justify-center gap-2.5 min-h-[52px] px-5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-base font-semibold transition-colors disabled:opacity-60"
-              >
-                <Upload className="w-5 h-5" />
-                <span>Upload Photo</span>
-              </button>
+            <div className="mx-auto mt-5 grid max-w-xl gap-4">
+              <label className="text-sm font-semibold text-slate-700">Zoom <input aria-label="Zoom" type="range" min="1" max="2.5" step="0.01" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="mt-1 w-full" /></label>
+              <label className="text-sm font-semibold text-slate-700">Edge Refinement <input aria-label="Edge Refinement" type="range" min="0" max="100" step="1" value={edge} onChange={(e) => setEdge(Number(e.target.value))} className="mt-1 w-full" /></label>
+              <button onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }); setEdge(50); }} className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700"><RotateCcw className="h-4 w-4" /> Reset position</button>
             </div>
-
-            {isProcessing && (
-              <p className="mt-4 text-xs text-slate-600">Loading your photo...</p>
+          </section>
+          <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
+            <h2 className="text-xl font-bold text-slate-900">Background colour</h2>
+            <p className="mt-1 text-sm leading-6 text-slate-600">Only the background behind you changes. Your face, hair, body and clothes stay fully intact.</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {COLORS.map((c) => (
+                <button key={c.id} onClick={() => setColorId(c.id)} aria-pressed={colorId === c.id} className={`rounded-2xl p-3 text-left ring-2 ${colorId === c.id ? 'ring-blue-600' : 'ring-slate-200'}`}>
+                  <span className="block h-12 rounded-xl ring-1 ring-slate-300" style={{ background: c.value === 'original' ? 'linear-gradient(135deg,#fde68a,#93c5fd 55%,#86efac)' : c.value }} />
+                  <span className="mt-2 flex items-center gap-1 text-sm font-bold text-slate-800">{colorId === c.id && <Check className="h-4 w-4 text-blue-600" />}{c.label}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
+            <h2 className="text-xl font-bold text-slate-900">Standard photo sizes</h2>
+            <div className="mt-4 grid gap-3">
+              {SIZES.map((s) => (
+                <button key={s.id} onClick={() => setSizeId(s.id)} aria-pressed={sizeId === s.id} className={`rounded-2xl px-4 py-3 text-left text-sm font-semibold leading-6 ring-2 sm:text-base ${sizeId === s.id ? 'bg-blue-50 text-blue-900 ring-blue-600' : 'bg-white text-slate-700 ring-slate-200'}`}>{s.label}</button>
+              ))}
+            </div>
+            <p className="mt-3 text-sm text-slate-600">Selected size: {size.w} × {size.h} mm · {mmPx(size.w)} × {mmPx(size.h)} pixels at 300 DPI.</p>
+          </section>
+          <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
+            <h2 className="text-xl font-bold text-slate-900">Download</h2>
+            <p className="mt-1 text-sm leading-6 text-slate-600">Download one sharp passport photo, or a print sheet with eight copies on landscape A4.</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button onClick={downloadSingle} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-bold text-white"><Download className="h-5 w-5" /> Download Photo JPG</button>
+              <button onClick={() => setShowSheet((v) => !v)} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-bold text-white"><Printer className="h-5 w-5" /> {showSheet ? 'Hide A4 Print Sheet' : 'Preview A4 Print Sheet'}</button>
+            </div>
+            {showSheet && (
+              <div className="mt-6">
+                <p className="text-center text-sm font-bold text-slate-800">{sheetLabel}</p>
+                <canvas ref={sheetRef} aria-label="A4 print sheet preview with 8 copies" className="mx-auto mt-3 block w-full max-w-3xl rounded-xl bg-white shadow-md ring-1 ring-slate-300" style={{ aspectRatio: '297 / 210' }} />
+                <div className="mt-4 flex flex-wrap justify-center gap-3">
+                  <button onClick={downloadSheetJpg} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-bold text-white"><Download className="h-5 w-5" /> Download Sheet JPG</button>
+                  <button onClick={() => void downloadSheetPdf()} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-bold text-white"><Download className="h-5 w-5" /> Download Sheet PDF</button>
+                </div>
+              </div>
             )}
-
-            <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-500">
-              <span>Standard photo sizes</span>
-              <span aria-hidden="true">·</span>
-              <span>8 background colours</span>
-              <span aria-hidden="true">·</span>
-              <span>Sharp 300 DPI print sheet</span>
-              <span aria-hidden="true">·</span>
-              <span>Completely free</span>
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* ACTIVE WORKSPACE */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Left / Top Stage */}
-          <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 shadow-sm">
-            <div className="flex items-start justify-between gap-3 mb-4">
-              <div className="min-w-0">
-                <h2 className="text-base font-bold text-slate-900">{spec.title}</h2>
-                <p className="text-xs text-slate-500 font-mono tabular-nums mt-0.5">
-                  {outPxW} × {outPxH} px · Original clarity (300 DPI min)
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowFaceGuide((v) => !v)}
-                className={`inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  showFaceGuide
-                    ? 'border-[#1D4ED8]/30 bg-[#EFF6FF] text-[#1D4ED8]'
-                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {showFaceGuide ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                <span>Face Guide</span>
-              </button>
-            </div>
-
-            <div className="rounded-2xl bg-slate-100/90 p-5 sm:p-7 flex flex-col items-center justify-center relative">
-              {isProcessing && (
-                <div className="absolute inset-0 z-20 rounded-2xl bg-white/65 backdrop-blur-[1px] flex flex-col items-center justify-center">
-                  <div className="w-7 h-7 border-2 border-slate-300 border-t-[#1D4ED8] rounded-full animate-spin mb-1.5" />
-                  <span className="text-xs font-medium text-slate-700">Updating background...</span>
-                </div>
-              )}
-
-              {touchUpMode !== 'none' ? (
-                <div className="w-full flex flex-col items-center">
-                  <canvas
-                    ref={touchUpCanvasRef}
-                    onPointerDown={(e) => {
-                      isPaintingRef.current = true;
-                      e.currentTarget.setPointerCapture(e.pointerId);
-                      paintAtPointer(e);
-                    }}
-                    onPointerMove={(e) => {
-                      if (isPaintingRef.current) paintAtPointer(e);
-                    }}
-                    onPointerUp={(e) => {
-                      if (isPaintingRef.current) {
-                        isPaintingRef.current = false;
-                        try {
-                          e.currentTarget.releasePointerCapture(e.pointerId);
-                        } catch {
-                          // Ignore
-                        }
-                        setMaskRevision((r) => r + 1);
-                      }
-                    }}
-                    onPointerCancel={() => {
-                      if (isPaintingRef.current) {
-                        isPaintingRef.current = false;
-                        setMaskRevision((r) => r + 1);
-                      }
-                    }}
-                    className="max-h-[400px] w-auto max-w-full rounded-xl shadow-md touch-none cursor-crosshair bg-white"
-                  />
-                  <p className="mt-3 text-xs text-slate-600 text-center">
-                    {touchUpMode === 'keep'
-                      ? 'Brush over parts of your face, hair, or clothing to restore them.'
-                      : 'Brush over leftover background areas to erase them cleanly.'}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setTouchUpMode('none')}
-                    className="mt-3 min-h-[42px] px-5 rounded-xl bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF]"
-                  >
-                    Done Touch-Up
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div
-                    ref={frameRef}
-                    onPointerDown={handleFramePointerDown}
-                    onPointerMove={handleFramePointerMove}
-                    onPointerUp={handleFramePointerUp}
-                    onPointerCancel={handleFramePointerUp}
-                    style={{
-                      aspectRatio: `${spec.widthMm} / ${spec.heightMm}`,
-                      backgroundColor: bgOption.hex ?? '#FFFFFF',
-                    }}
-                    className="relative w-full max-w-[300px] rounded-md shadow-xl overflow-hidden touch-none cursor-grab active:cursor-grabbing ring-1 ring-slate-300"
-                  >
-                    <canvas
-                      ref={previewCanvasRef}
-                      aria-label={`${spec.title} live original-quality preview`}
-                      className="w-full h-full block pointer-events-none select-none"
-                    />
-
-                    {showFaceGuide && (
-                      <svg
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                        className="pointer-events-none absolute inset-0 w-full h-full"
-                        aria-hidden="true"
-                      >
-                        <ellipse
-                          cx="50"
-                          cy={spec.ovalCenterY * 100}
-                          rx={(spec.ovalWidthRatio * 100) / 2}
-                          ry={(spec.headRatio * 100) / 2}
-                          fill="none"
-                          stroke="#1D4ED8"
-                          strokeWidth="0.7"
-                          strokeDasharray="2 1.5"
-                          opacity="0.88"
-                        />
-                        <line
-                          x1="20"
-                          y1={(spec.ovalCenterY - spec.headRatio / 2) * 100}
-                          x2="80"
-                          y2={(spec.ovalCenterY - spec.headRatio / 2) * 100}
-                          stroke="#1D4ED8"
-                          strokeWidth="0.45"
-                          strokeDasharray="1.5 1.5"
-                          opacity="0.6"
-                        />
-                        <line
-                          x1="12"
-                          y1={(spec.ovalCenterY - spec.headRatio * 0.08) * 100}
-                          x2="88"
-                          y2={(spec.ovalCenterY - spec.headRatio * 0.08) * 100}
-                          stroke="#0F172A"
-                          strokeWidth="0.4"
-                          strokeDasharray="1.5 2"
-                          opacity="0.45"
-                        />
-                        <line
-                          x1="50"
-                          y1="6"
-                          x2="50"
-                          y2="94"
-                          stroke="#0F172A"
-                          strokeWidth="0.35"
-                          strokeDasharray="1.5 2.5"
-                          opacity="0.38"
-                        />
-                      </svg>
-                    )}
-                  </div>
-
-                  <p className="mt-3 text-xs text-slate-600 inline-flex items-center gap-1.5 text-center">
-                    <Move className="w-3.5 h-3.5 shrink-0" />
-                    <span>Drag the photo inside the frame to align your face.</span>
-                  </p>
-                </>
-              )}
-            </div>
-
-            {/* Zoom & Light Controls */}
-            <div className="mt-5 pt-5 border-t border-slate-100 space-y-4">
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label htmlFor="pp-zoom" className="text-sm font-medium text-slate-700 inline-flex items-center gap-1.5">
-                    <ZoomIn className="w-4 h-4 text-slate-500" />
-                    <span>Zoom</span>
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono tabular-nums text-slate-500">
-                      {Math.round(transform.zoom * 100)}%
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setTransform(DEFAULT_TRANSFORM)}
-                      className="text-xs font-semibold text-[#1D4ED8] hover:underline inline-flex items-center gap-1 min-h-[36px]"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Centre</span>
-                    </button>
-                  </div>
-                </div>
-                <input
-                  id="pp-zoom"
-                  type="range"
-                  min={0.7}
-                  max={2.6}
-                  step={0.01}
-                  value={transform.zoom}
-                  onChange={(e) => setTransform((t) => ({ ...t, zoom: Number(e.target.value) }))}
-                  className="scanly-slider"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="pp-bright" className="text-xs font-medium text-slate-600">
-                      Brightness
-                    </label>
-                    <span className="text-[11px] font-mono tabular-nums text-slate-500">
-                      {transform.brightness > 0 ? `+${transform.brightness}` : transform.brightness}
-                    </span>
-                  </div>
-                  <input
-                    id="pp-bright"
-                    type="range"
-                    min={-25}
-                    max={25}
-                    value={transform.brightness}
-                    onChange={(e) => setTransform((t) => ({ ...t, brightness: Number(e.target.value) }))}
-                    className="scanly-slider"
-                  />
-                </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="pp-contrast" className="text-xs font-medium text-slate-600">
-                      Contrast
-                    </label>
-                    <span className="text-[11px] font-mono tabular-nums text-slate-500">
-                      {transform.contrast > 0 ? `+${transform.contrast}` : transform.contrast}
-                    </span>
-                  </div>
-                  <input
-                    id="pp-contrast"
-                    type="range"
-                    min={-25}
-                    max={25}
-                    value={transform.contrast}
-                    onChange={(e) => setTransform((t) => ({ ...t, contrast: Number(e.target.value) }))}
-                    className="scanly-slider"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Mobile Retake / Change */}
-            <div className="mt-5 grid grid-cols-2 gap-2.5 sm:hidden">
-              <button
-                type="button"
-                onClick={() => setCameraOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-semibold"
-              >
-                <Camera className="w-4 h-4" />
-                <span>Take a Selfie</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-900 text-sm font-semibold"
-              >
-                <Upload className="w-4 h-4" />
-                <span>New Photo</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Right / Bottom Controls */}
-          <div className="lg:col-span-6 flex flex-col gap-5">
-            {/* Simplified Standard Photo Sizes (5 options) */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 mb-1">Standard Photo Sizes</h2>
-              <p className="text-xs text-slate-500 mb-4 leading-relaxed">
-                Select a size to update the frame and downloaded photo dimensions. Always confirm current requirements with your application office.
-              </p>
-
-              <div className="space-y-2">
-                {PASSPORT_SIZES.map((item) => {
-                  const selected = item.id === spec.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setSelectedSpecId(item.id)}
-                      className={`w-full text-left min-h-[54px] px-4 py-3 rounded-xl border transition-all flex items-center justify-between gap-3 ${
-                        selected
-                          ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1E3A8A]'
-                          : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold leading-snug">{item.title}</div>
-                        {item.subtitle && (
-                          <div className="text-xs text-slate-600 mt-0.5 leading-snug">{item.subtitle}</div>
-                        )}
-                      </div>
-                      <span
-                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                          selected ? 'border-[#1D4ED8] bg-[#1D4ED8]' : 'border-slate-300 bg-white'
-                        }`}
-                        aria-hidden="true"
-                      >
-                        {selected && <Check className="w-3 h-3 text-white" />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Full 8-Colour Background Swatches */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 mb-1">Background Colour</h2>
-              <p className="text-xs text-slate-500 mb-4">
-                Edit background of photo cleanly with common light and dark tones.
-              </p>
-
-              <div className="grid grid-cols-4 gap-2.5 mb-5">
-                {PASSPORT_BG_OPTIONS.map((opt) => {
-                  const selected = opt.id === bgId;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => {
-                        setBgId(opt.id);
-                        if (opt.id === 'original') setTouchUpMode('none');
-                      }}
-                      className={`flex flex-col items-center justify-center gap-2 py-3 px-1.5 rounded-2xl border transition-all min-h-[82px] ${
-                        selected
-                          ? 'border-[#1D4ED8] bg-[#EFF6FF] shadow-xs'
-                          : 'border-slate-200 bg-white hover:bg-slate-50'
-                      }`}
-                    >
-                      <span
-                        className={`w-9 h-9 rounded-full border shadow-inner flex items-center justify-center ${opt.swatchClass}`}
-                      >
-                        {selected && (
-                          <Check
-                            className={`w-4 h-4 ${opt.checkDark ? 'text-[#1D4ED8]' : 'text-white'}`}
-                          />
-                        )}
-                      </span>
-                      <span className="text-[11px] sm:text-xs font-medium text-slate-800 text-center leading-tight">
-                        {opt.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {bgId !== 'original' && (
-                <div className="space-y-4 pt-4 border-t border-slate-100">
-                  <div>
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label htmlFor="pp-edge" className="text-sm font-medium text-slate-700">
-                        Edge Refinement
-                      </label>
-                      <span className="text-xs font-mono tabular-nums text-slate-500">{sensitivity}</span>
-                    </div>
-                    <input
-                      id="pp-edge"
-                      type="range"
-                      min={12}
-                      max={85}
-                      value={sensitivity}
-                      onChange={(e) => setSensitivity(Number(e.target.value))}
-                      className="scanly-slider"
-                    />
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setTouchUpMode((m) => (m === 'keep' ? 'none' : 'keep'))}
-                      className={`inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl border text-xs font-semibold transition-colors ${
-                        touchUpMode === 'keep'
-                          ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
-                          : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Paintbrush className="w-3.5 h-3.5" />
-                      <span>Restore Brush</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTouchUpMode((m) => (m === 'remove' ? 'none' : 'remove'))}
-                      className={`inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl border text-xs font-semibold transition-colors ${
-                        touchUpMode === 'remove'
-                          ? 'border-[#1D4ED8] bg-[#1D4ED8] text-white'
-                          : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Eraser className="w-3.5 h-3.5" />
-                      <span>Erase Brush</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleResetTouchUp}
-                      className="text-xs font-medium text-slate-600 hover:text-slate-900 px-2 min-h-[42px]"
-                    >
-                      Reset
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Download and Print */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm">
-              <h2 className="text-base font-bold text-slate-900 mb-3">Download and Print</h2>
-
-              <label htmlFor="pp-filename" className="block text-xs font-medium text-slate-600 mb-1.5">
-                File name
-              </label>
-              <input
-                id="pp-filename"
-                type="text"
-                value={fileName}
-                onChange={(e) => setFileName(e.target.value)}
-                placeholder="Scanly-Passport-Photo"
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none mb-4"
-              />
-
-              <div className="space-y-2.5">
-                <button
-                  type="button"
-                  onClick={handleDownloadSinglePhoto}
-                  disabled={isProcessing}
-                  className="w-full min-h-[50px] px-5 rounded-2xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 shadow-sm disabled:opacity-60"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Download Single Photo (JPG)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleOpenSheetPreview}
-                  disabled={isProcessing}
-                  className="w-full min-h-[48px] px-5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>A4 Print Sheet (8 Copies)</span>
-                </button>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleDownloadA4Jpg}
-                    disabled={isProcessing}
-                    className="min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-medium transition-colors"
-                  >
-                    Download Sheet (JPG)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadA4Pdf}
-                    disabled={isProcessing}
-                    className="min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-medium transition-colors"
-                  >
-                    Download Sheet (PDF)
-                  </button>
-                </div>
-
-                <p className="text-[11px] text-slate-500 text-center pt-1">
-                  8 copies · {formatDimensions(spec)} · {expectedOrientation === 'landscape' ? 'Landscape A4' : 'Portrait A4'}
-                </p>
-              </div>
-            </div>
+          </section>
+        </>
+      )}
+      <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
+        <h2 className="text-xl font-bold text-slate-900">How It Works</h2>
+        <p className="mt-2 text-sm leading-7 text-slate-600">Scanly helps you create a passport photo online without visiting a photo studio. Upload a portrait or take a selfie, choose a plain background colour, select the standard photo size for your country, and download your passport size photo ready to print or submit online. Your photo is processed in your browser, so it stays on your device.</p>
+      </section>
+      {cameraOpen && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="w-full max-w-md rounded-3xl bg-white p-4">
+            <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Take a Selfie</h2><button aria-label="Close camera" onClick={closeCamera} className="rounded-full bg-slate-100 p-2"><X className="h-5 w-5" /></button></div>
+            <video ref={videoRef} playsInline muted className="aspect-[3/4] w-full -scale-x-100 rounded-2xl bg-slate-900 object-cover" />
+            <button onClick={() => void capture()} className="mt-4 w-full rounded-full bg-blue-600 px-5 py-3 font-bold text-white">Capture Photo</button>
           </div>
         </div>
       )}
-
-      {/* A4 Print Sheet Preview Modal — Portaled to document.body so it ALWAYS centres in the viewport */}
-      {sheetModalUrl &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-900/75 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-label="A4 Print Sheet Preview with 8 Copies"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setSheetModalUrl(null);
-            }}
-          >
-            <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col overflow-hidden">
-              <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 shrink-0">
-                <div className="min-w-0">
-                  <h3 className="text-base font-bold text-slate-900">
-                    A4 Print Sheet Preview
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-snug">
-                    8 copies · {formatDimensions(spec)} · {sheetOrientation === 'landscape' ? 'Landscape A4' : 'Portrait A4'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSheetModalUrl(null)}
-                  aria-label="Close print sheet preview"
-                  className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-slate-600 hover:bg-slate-100 shrink-0"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-auto p-4 sm:p-6 bg-slate-100 flex items-center justify-center min-h-[240px]">
-                <img
-                  src={sheetModalUrl}
-                  alt={`A4 print sheet preview showing 8 copies at ${formatDimensions(spec)}`}
-                  className="max-h-[54dvh] w-auto max-w-full rounded-md shadow-md bg-white border border-slate-200"
-                />
-              </div>
-
-              <div
-                className="p-4 sm:p-5 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0 bg-white"
-                style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
-              >
-                <button
-                  type="button"
-                  onClick={handleDownloadA4Jpg}
-                  className="min-h-[48px] px-4 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Download Sheet (JPG)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadA4Pdf}
-                  className="min-h-[48px] px-4 rounded-2xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>Download Sheet (PDF)</span>
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
-
-      <CameraModal
-        isOpen={cameraOpen}
-        mode="passport"
-        passportSpec={spec}
-        onCapture={handleNewSourceCanvas}
-        onClose={() => setCameraOpen(false)}
-        onFallbackUpload={() => fileInputRef.current?.click()}
-      />
-    </div>
+    </main>
   );
 }
