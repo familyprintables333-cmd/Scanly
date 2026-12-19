@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Check, ChevronLeft, Download, Printer, RotateCcw, Upload, X } from 'lucide-react';
+import { Camera, Check, ChevronLeft, Download, Maximize2, Printer, RotateCcw, Upload, X, ZoomIn, ZoomOut } from 'lucide-react';
 
 type SizeSpec = { id: string; label: string; w: number; h: number; note?: string };
 const SIZES: SizeSpec[] = [
@@ -41,7 +41,7 @@ function loadSegmenter(): Promise<any> {
   if (segPromise) return segPromise;
   segPromise = new Promise((resolve, reject) => {
     const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/';
-    const start = () => { try { const Seg = (window as any).SelfieSegmentation; const s = new Seg({ locateFile: (f: string) => base + f }); s.setOptions({ modelSelection: 1 }); resolve(s); } catch (e) { reject(e); } };
+    const start = () => { try { const Seg = (window as any).SelfieSegmentation; const s = new Seg({ locateFile: (f: string) => base + f }); s.setOptions({ modelSelection: 0 }); resolve(s); } catch (e) { reject(e); } };
     if ((window as any).SelfieSegmentation) { start(); return; }
     const script = document.createElement('script'); script.src = base + 'selfie_segmentation.js'; script.crossOrigin = 'anonymous'; script.onload = start; script.onerror = () => reject(new Error('load failed')); document.head.appendChild(script);
   });
@@ -49,9 +49,9 @@ function loadSegmenter(): Promise<any> {
 }
 async function segmentPerson(source: HTMLCanvasElement): Promise<HTMLCanvasElement> {
   const seg = await loadSegmenter();
-  const scale = Math.min(1, 1024 / Math.max(source.width, source.height));
+  const scale = Math.min(1, 1600 / Math.max(source.width, source.height));
   const input = makeCanvas(source.width * scale, source.height * scale);
-  input.getContext('2d')!.drawImage(source, 0, 0, input.width, input.height);
+  const ictx = input.getContext('2d')!; ictx.imageSmoothingEnabled = true; ictx.imageSmoothingQuality = 'high'; ictx.drawImage(source, 0, 0, input.width, input.height);
   const mask = await new Promise<HTMLCanvasElement>((resolve, reject) => {
     const timer = window.setTimeout(() => reject(new Error('timeout')), 30000);
     seg.onResults((r: any) => { window.clearTimeout(timer); const m = makeCanvas(input.width, input.height); m.getContext('2d')!.drawImage(r.segmentationMask, 0, 0, m.width, m.height); resolve(m); });
@@ -80,7 +80,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
   const [edge, setEdge] = useState(50);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [showSheet, setShowSheet] = useState(false);
-  const [cameraOpen, setCameraOpen] = useState(false); const [tick, setTick] = useState(0); const [showRewarded, setShowRewarded] = useState(false); const [rewardedMsg, setRewardedMsg] = useState(''); const pendingRef = useRef<(() => void) | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false); const [tick, setTick] = useState(0); const [showRewarded, setShowRewarded] = useState(false);   const [zoomPreview, setZoomPreview] = useState<string | null>(null);   const [previewScale, setPreviewScale] = useState(1); const [rewardedMsg, setRewardedMsg] = useState(''); const pendingRef = useRef<(() => void) | null>(null);
   const sourceRef = useRef<HTMLCanvasElement | null>(null);
   const maskRef = useRef<HTMLCanvasElement | null>(null);
   const compositeRef = useRef<HTMLCanvasElement | null>(null);
@@ -99,13 +99,13 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
     const mask = maskRef.current; const mctx = mask.getContext('2d')!;
     const img = mctx.getImageData(0, 0, mask.width, mask.height);
     const alpha = makeCanvas(mask.width, mask.height); const actx = alpha.getContext('2d')!; const out = actx.createImageData(mask.width, mask.height);
-    const threshold = 0.28 + (edge / 100) * 0.34;
-    for (let i = 0; i < img.data.length; i += 4) { const v = img.data[i] / 255; const a = Math.max(0, Math.min(1, (v - threshold) / 0.22)); out.data[i] = 255; out.data[i + 1] = 255; out.data[i + 2] = 255; out.data[i + 3] = Math.round(a * 255); }
+    const threshold = 0.40 + (edge / 100) * 0.26;
+    for (let i = 0; i < img.data.length; i += 4) { const v = img.data[i] / 255; const a = Math.max(0, Math.min(1, (v - (threshold - (0.44 - (edge / 100) * 0.16) / 2)) / (0.44 - (edge / 100) * 0.16))); out.data[i] = 255; out.data[i + 1] = 255; out.data[i + 2] = 255; out.data[i + 3] = Math.round(a * a * (3 - 2 * a) * 255); }
     actx.putImageData(out, 0, 0);
     const person = makeCanvas(src.width, src.height); const pctx = person.getContext('2d')!;
     pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = 'high';
-    pctx.drawImage(src, 0, 0); pctx.globalCompositeOperation = 'destination-in'; pctx.drawImage(alpha, 0, 0, src.width, src.height);
-    const result = makeCanvas(src.width, src.height); const rctx = result.getContext('2d')!;
+    pctx.drawImage(src, 0, 0); pctx.globalCompositeOperation = 'destination-in'; pctx.filter = `blur(${Math.max(1, Math.round(src.width / 900))}px)`; pctx.drawImage(alpha, 0, 0, src.width, src.height);
+    { const sample = makeCanvas(mask.width, mask.height); const sctx = sample.getContext('2d')!; sctx.drawImage(src, 0, 0, mask.width, mask.height); const sd = sctx.getImageData(0, 0, mask.width, mask.height).data; let bgR = 0, bgG = 0, bgB = 0, bgN = 0; for (let i = 0; i < sd.length; i += 68) { if (img.data[i] < 13) { bgR += sd[i]; bgG += sd[i + 1]; bgB += sd[i + 2]; bgN++; } } if (bgN > 40) { bgR /= bgN; bgG /= bgN; bgB /= bgN; pctx.filter = 'none'; const pd = pctx.getImageData(0, 0, src.width, src.height); const d = pd.data; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; if (a > 20 && a < 245) { const af = a / 255; const keep = 1 - af; d[i] += (Math.min(255, Math.max(0, (d[i] - keep * bgR) / af)) - d[i]) * 0.85; d[i + 1] += (Math.min(255, Math.max(0, (d[i + 1] - keep * bgG) / af)) - d[i + 1]) * 0.85; d[i + 2] += (Math.min(255, Math.max(0, (d[i + 2] - keep * bgB) / af)) - d[i + 2]) * 0.85; } } pctx.putImageData(pd, 0, 0); } } const result = makeCanvas(src.width, src.height); const rctx = result.getContext('2d')!;
     rctx.fillStyle = color.value; rctx.fillRect(0, 0, result.width, result.height); rctx.drawImage(person, 0, 0);
     compositeRef.current = result;
   }
@@ -147,9 +147,9 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasPhoto, colorId, edge, zoom, offset, sizeId, showSheet, tick]);
 
-  async function acceptCanvas(canvas: HTMLCanvasElement) {
+  useEffect(() => { if (!zoomPreview) return; const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setZoomPreview(null); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [zoomPreview]); async function acceptCanvas(canvas: HTMLCanvasElement) {
     sourceRef.current = canvas; maskRef.current = null; compositeRef.current = canvas;
-    setZoom(1); setOffset({ x: 0, y: 0 }); setHasPhoto(true); setNotice(''); setBusy('Preparing your photo and cleaning the background…');
+    setZoom(1); setOffset({ x: 0, y: 0 }); setHasPhoto(true); setNotice(''); setBusy('Preparing your photograph and refining the background edges…');
     try { maskRef.current = await segmentPerson(canvas); setColorId('white'); setNotice('Background cleaned. Choose any background colour below, then drag the photo to align your face.'); }
     catch { maskRef.current = null; setColorId('original'); setNotice('We could not clean the background cleanly, so your original photo is shown unchanged. Try a photo with your face and shoulders clearly visible.'); }
     finally { setBusy(''); setTick((t) => t + 1); }
@@ -162,7 +162,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
   }
   function closeCamera() { streamRef.current?.getTracks().forEach((t) => t.stop()); streamRef.current = null; setCameraOpen(false); }
   async function capture() { const v = videoRef.current; if (!v || !v.videoWidth) return; const c = makeCanvas(v.videoWidth, v.videoHeight); const ctx = c.getContext('2d')!; ctx.translate(c.width, 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0); closeCamera(); await acceptCanvas(c); }
-  function requestDownload(fn: () => void) { const n = Number(localStorage.getItem('scanly-download-count') || '0'); if (n >= 1) { pendingRef.current = fn; setRewardedMsg(''); setShowRewarded(true); return; } localStorage.setItem('scanly-download-count', String(n + 1)); fn(); } function downloadSingle() { singleCanvas().toBlob((b) => { if (b) saveBlob(b, `scanly-passport-photo-${size.w}x${size.h}mm.jpg`); }, 'image/jpeg', 0.96); }
+  function openZoomPreview() { const c = previewRef.current; if (!c) return; setPreviewScale(1); setZoomPreview(c.toDataURL('image/png')); } function requestDownload(fn: () => void) { const n = Number(localStorage.getItem('scanly-download-count') || '0'); if (n >= 1) { pendingRef.current = fn; setRewardedMsg(''); setShowRewarded(true); return; } localStorage.setItem('scanly-download-count', String(n + 1)); fn(); } function downloadSingle() { singleCanvas().toBlob((b) => { if (b) saveBlob(b, `scanly-passport-photo-${size.w}x${size.h}mm.jpg`); }, 'image/jpeg', 0.96); }
   function downloadSheetJpg() { sheetCanvas(1).toBlob((b) => { if (b) saveBlob(b, 'scanly-passport-photo-a4-sheet.jpg'); }, 'image/jpeg', 0.96); }
   async function downloadSheetPdf() { const { jsPDF } = await import('jspdf'); const img = sheetCanvas(1).toDataURL('image/jpeg', 0.96); const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }); pdf.addImage(img, 'JPEG', 0, 0, 297, 210); saveBlob(pdf.output('blob'), 'scanly-passport-photo-a4-sheet.pdf'); }
   const sheetLabel = `8 copies · ${size.w} × ${size.h} mm${size.note ? ` (${size.note})` : ''} · Landscape A4`;
@@ -170,15 +170,15 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
   return (
     <main className="mx-auto w-full max-w-5xl px-4 pb-40 pt-6 sm:px-6">
       <button onClick={onBackHome} className="mb-4 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200"><ChevronLeft className="h-4 w-4" /> Home</button>
-      <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Passport Photo Maker</h1>
-      <p className="mt-3 max-w-3xl text-base leading-7 text-slate-600">Make a passport size photo online in minutes. Upload a portrait, edit the background of your photo to a clean plain colour, choose the correct size, and download a sharp print-ready file.</p>
-      <p className="mt-2 text-sm font-semibold text-slate-700">No sign-up required. No watermarks. Completely free.</p>
+      <p className="inline-flex rounded-full bg-sky-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-sky-700 ring-1 ring-sky-100">Passport Photo Maker · Works in Your Browser</p><h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">Create a Passport Size Photo Online</h1>
+      <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600">Prepare a professional passport photo online from an ordinary portrait in a few guided steps. Choose the correct country dimensions for your passport size photo, edit background of photo to a clean white, blue, red or grey backdrop, refine the framing, and download a sharp, print-ready file.</p>
+      <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-500">No account, no installation and no watermark. Your photograph is processed on your device, so it stays with you from upload to download.</p>
       <ol className="mt-6 grid grid-cols-3 gap-2 text-center text-xs font-bold text-slate-700 sm:text-sm">
         {['1. Upload', '2. Adjust', '3. Download'].map((s) => <li key={s} className="rounded-2xl bg-white px-2 py-3 shadow-sm ring-1 ring-slate-200">{s}</li>)}
       </ol>
       <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
         <h2 className="text-xl font-bold text-slate-900">Upload your photo</h2>
-        <p className="mt-1 text-sm leading-6 text-slate-600">Use a clear front-facing photo with your face, hair and shoulders visible. JPG, PNG and HEIC photos are supported, including photos from an iPhone.</p>
+        <p className="mt-1 text-sm leading-6 text-slate-600">For the cleanest result, use a recent front-facing portrait with your face, hair and shoulders clearly visible and evenly lit. JPG, PNG and HEIC photographs are supported, including pictures taken on an iPhone.</p>
         <div className="mt-4 flex flex-wrap gap-3">
           <button onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-bold text-white shadow-sm"><Upload className="h-5 w-5" /> Upload Photo</button>
           <button onClick={openCamera} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-bold text-white shadow-sm"><Camera className="h-5 w-5" /> Take a Selfie</button>
@@ -191,14 +191,14 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
         <>
           <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
             <h2 className="text-xl font-bold text-slate-900">Adjust your photo</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">Drag the photo inside the frame to align your face. The photo fills the frame edge to edge and stays at full sharpness.</p>
-            <div className="mt-5 flex justify-center">
-              <canvas ref={previewRef} aria-label="Passport photo preview" className="w-full max-w-[320px] cursor-move touch-none rounded-xl shadow-md ring-1 ring-slate-300" style={{ aspectRatio: `${size.w} / ${size.h}` }}
+            <p className="mt-1 text-sm leading-6 text-slate-600">Drag the photograph within the frame to align your face and shoulders, then enlarge the preview to inspect the result clearly before downloading.</p>
+            <div className="relative mx-auto mt-5 w-full max-w-[360px]">
+              <canvas ref={previewRef} aria-label="Passport photo preview" className="block h-auto w-full cursor-move touch-none rounded-xl shadow-md ring-1 ring-slate-300" style={{ aspectRatio: `${size.w} / ${size.h}` }}
                 onPointerDown={(e) => { dragRef.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
                 onPointerMove={(e) => { if (!dragRef.current || !sourceRef.current) return; const rect = (e.target as HTMLElement).getBoundingClientRect(); const r = cropRect(); const dx = e.clientX - dragRef.current.x; const dy = e.clientY - dragRef.current.y; dragRef.current = { x: e.clientX, y: e.clientY }; setOffset((o) => ({ x: o.x - (dx / rect.width) * (r.w / sourceRef.current!.width), y: o.y - (dy / rect.height) * (r.h / sourceRef.current!.height) })); }}
-                onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} />
+                onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} /><button type="button" onClick={openZoomPreview} aria-label="Enlarge preview" className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-slate-950/80 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur transition hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"><Maximize2 className="h-4 w-4" /> Enlarge</button>
             </div>
-            <div className="mx-auto mt-5 grid max-w-xl gap-4">
+            <button type="button" onClick={openZoomPreview} className="mx-auto mt-4 flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800"><ZoomIn className="h-4 w-4" /> Enlarge preview</button><p className="mt-2 text-center text-xs font-medium text-slate-500">Enlarge the preview to see clearly how your picture is set before downloading.</p><div className="mx-auto mt-5 grid max-w-xl gap-4">
               <label className="text-sm font-semibold text-slate-700">Zoom <input aria-label="Zoom" type="range" min="1" max="2.5" step="0.01" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="mt-1 w-full" /></label>
               <label className="text-sm font-semibold text-slate-700">Edge Refinement <input aria-label="Edge Refinement" type="range" min="0" max="100" step="1" value={edge} onChange={(e) => setEdge(Number(e.target.value))} className="mt-1 w-full" /></label>
               <button onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }); setEdge(50); }} className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700"><RotateCcw className="h-4 w-4" /> Reset position</button>
@@ -206,7 +206,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
           </section>
           <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
             <h2 className="text-xl font-bold text-slate-900">Background colour</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">Only the background behind you changes. Your face, hair, body and clothes stay fully intact.</p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">Only the backdrop changes — your face, hair and clothing remain sharp and fully intact. If fine hair needs a softer or cleaner outline, adjust Edge Refinement above.</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {COLORS.map((c) => (
                 <button key={c.id} onClick={() => setColorId(c.id)} aria-pressed={colorId === c.id} className={`rounded-2xl p-3 text-left ring-2 ${colorId === c.id ? 'ring-blue-600' : 'ring-slate-200'}`}>
@@ -249,7 +249,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
         <h2 className="text-xl font-bold text-slate-900">How It Works</h2>
         <p className="mt-2 text-sm leading-7 text-slate-600">Scanly helps you create a passport photo online without visiting a photo studio. Upload a portrait or take a selfie, choose a plain background colour, select the standard photo size for your country, and download your passport size photo ready to print or submit online. Your photo is processed in your browser, so it stays on your device.</p>
       </section>
-      {cameraOpen && (
+      {zoomPreview && (<div role="dialog" aria-modal="true" aria-label="Enlarged passport photo preview" className="fixed inset-0 z-[80] flex flex-col bg-slate-950/95 p-4 pb-24 sm:pb-6" onClick={() => setZoomPreview(null)}><div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3" onClick={(e) => e.stopPropagation()}><p className="text-sm font-bold text-white">Passport photo preview</p><div className="flex items-center gap-2"><button type="button" aria-label="Zoom out" disabled={previewScale <= 1} onClick={() => setPreviewScale((s) => Math.max(1, s - 0.5))} className="rounded-full bg-white/10 p-2.5 text-white ring-1 ring-white/25 transition hover:bg-white/20 disabled:opacity-40"><ZoomOut className="h-5 w-5" /></button><span className="min-w-12 text-center text-sm font-bold text-white">{Math.round(previewScale * 100)}%</span><button type="button" aria-label="Zoom in" disabled={previewScale >= 3} onClick={() => setPreviewScale((s) => Math.min(3, s + 0.5))} className="rounded-full bg-white/10 p-2.5 text-white ring-1 ring-white/25 transition hover:bg-white/20 disabled:opacity-40"><ZoomIn className="h-5 w-5" /></button><button type="button" aria-label="Close enlarged preview" onClick={() => setZoomPreview(null)} className="rounded-full bg-white p-2.5 text-slate-900 shadow transition hover:bg-slate-200"><X className="h-5 w-5" /></button></div></div><div className="flex flex-1 items-center justify-center overflow-auto py-4"><img src={zoomPreview} alt="Enlarged passport photo preview" onClick={(e) => { e.stopPropagation(); setPreviewScale((s) => (s > 1 ? 1 : 2)); }} className={previewScale > 1 ? 'max-h-[76vh] w-auto max-w-[min(92vw,560px)] cursor-zoom-out rounded-2xl bg-white shadow-2xl ring-1 ring-white/30 transition-transform duration-200' : 'max-h-[76vh] w-auto max-w-[min(92vw,560px)] cursor-zoom-in rounded-2xl bg-white shadow-2xl ring-1 ring-white/30 transition-transform duration-200'} style={{ transform: `scale(${previewScale})` }} /></div><p className="text-center text-xs font-medium text-slate-300">Tap the photograph to zoom in or out. Tap outside it, or press Escape, to close.</p></div>)} {cameraOpen && (
         <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="w-full max-w-md rounded-3xl bg-white p-4">
             <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Take a Selfie</h2><button aria-label="Close camera" onClick={closeCamera} className="rounded-full bg-slate-100 p-2"><X className="h-5 w-5" /></button></div>
