@@ -437,13 +437,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
             </div>
 
             <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-500">
-              <span>No sign-up required</span>
-              <span aria-hidden="true">·</span>
-              <span>No watermarks</span>
-              <span aria-hidden="true">·</span>
-              <span>Magic Colour &amp; Greyscale</span>
-              <span aria-hidden="true">·</span>
-              <span>Completely free</span>
+              <span>Auto edge detection</span><span aria-hidden="true">·</span><span>Magic Colour &amp; Greyscale</span><span aria-hidden="true">·</span><span>Multi-page PDF</span>
             </div>
           </div>
         </div>
