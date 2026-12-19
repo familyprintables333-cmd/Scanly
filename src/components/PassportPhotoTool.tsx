@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Camera, Check, ChevronLeft, Download, Maximize2, Printer, RotateCcw, Upload, X, ZoomIn, ZoomOut } from 'lucide-react'; import { ASSETS } from '../constants/assets';
 
 type SizeSpec = { id: string; label: string; w: number; h: number; note?: string };
@@ -77,7 +77,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
   const [zoom, setZoom] = useState(1);
-  const [edge, setEdge] = useState(50);
+  const [edge, setEdge] = useState(65);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [showSheet, setShowSheet] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false); const [tick, setTick] = useState(0); const [showRewarded, setShowRewarded] = useState(false);   const [zoomPreview, setZoomPreview] = useState<string | null>(null);   const [previewScale, setPreviewScale] = useState(1); const [rewardedMsg, setRewardedMsg] = useState(''); const pendingRef = useRef<(() => void) | null>(null);
@@ -89,7 +89,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const dragRef = useRef<{ x: number; y: number } | null>(null);
+  const dragRef = useRef<{ x: number; y: number } | null>(null); const pointersRef = useRef(new Map<number, { x: number; y: number }>()); const pinchRef = useRef<{ dist: number; zoom: number; offset: { x: number; y: number }; mid: { x: number; y: number } } | null>(null);
   const size = SIZES.find((s) => s.id === sizeId) || SIZES[0];
   const color = COLORS.find((c) => c.id === colorId) || COLORS[0];
 
@@ -99,21 +99,21 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
     const mask = maskRef.current; const mctx = mask.getContext('2d')!;
     const img = mctx.getImageData(0, 0, mask.width, mask.height);
     const alpha = makeCanvas(mask.width, mask.height); const actx = alpha.getContext('2d')!; const out = actx.createImageData(mask.width, mask.height);
-    const threshold = 0.46 + (edge / 100) * 0.24;
+    const threshold = 0.48 + (edge / 100) * 0.26;
     for (let i = 0; i < img.data.length; i += 4) { const v = img.data[i] / 255; const a = Math.max(0, Math.min(1, (v - (threshold - (0.44 - (edge / 100) * 0.16) / 2)) / (0.44 - (edge / 100) * 0.16))); out.data[i] = 255; out.data[i + 1] = 255; out.data[i + 2] = 255; out.data[i + 3] = Math.round(a * a * (3 - 2 * a) * 255); }
-    actx.putImageData(out, 0, 0);
+    actx.putImageData(out, 0, 0); const erodePx = edge < 35 ? 0 : Math.max(1, Math.round(mask.width / 1000)); if (erodePx > 0) { actx.globalCompositeOperation = 'destination-in'; for (const [dx, dy] of [[erodePx, 0], [-erodePx, 0], [0, erodePx], [0, -erodePx]] as const) actx.drawImage(alpha, dx, dy); actx.globalCompositeOperation = 'source-over'; }
     const person = makeCanvas(src.width, src.height); const pctx = person.getContext('2d')!;
     pctx.imageSmoothingEnabled = true; pctx.imageSmoothingQuality = 'high';
-    pctx.drawImage(src, 0, 0); pctx.globalCompositeOperation = 'destination-in'; pctx.filter = `blur(${Math.max(1, Math.round(src.width / 1400))}px)`; pctx.drawImage(alpha, 0, 0, src.width, src.height);
+    pctx.drawImage(src, 0, 0); pctx.globalCompositeOperation = 'destination-in'; pctx.filter = `blur(${Math.max(1, Math.round(src.width / 1100))}px)`; pctx.drawImage(alpha, 0, 0, src.width, src.height);
     { const sample = makeCanvas(mask.width, mask.height); const sctx = sample.getContext('2d')!; sctx.drawImage(src, 0, 0, mask.width, mask.height); const sd = sctx.getImageData(0, 0, mask.width, mask.height).data; let bgR = 0, bgG = 0, bgB = 0, bgN = 0; for (let i = 0; i < sd.length; i += 68) { if (img.data[i] < 13) { bgR += sd[i]; bgG += sd[i + 1]; bgB += sd[i + 2]; bgN++; } } if (bgN > 40) { bgR /= bgN; bgG /= bgN; bgB /= bgN; pctx.filter = 'none'; const pd = pctx.getImageData(0, 0, src.width, src.height); const d = pd.data; for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; if (a > 20 && a < 245) { const af = a / 255; const keep = 1 - af; d[i] += (Math.min(255, Math.max(0, (d[i] - keep * bgR) / af)) - d[i]) * 0.85; d[i + 1] += (Math.min(255, Math.max(0, (d[i + 1] - keep * bgG) / af)) - d[i + 1]) * 0.85; d[i + 2] += (Math.min(255, Math.max(0, (d[i + 2] - keep * bgB) / af)) - d[i + 2]) * 0.85; } } pctx.putImageData(pd, 0, 0); } } const result = makeCanvas(src.width, src.height); const rctx = result.getContext('2d')!;
     rctx.fillStyle = color.value; rctx.fillRect(0, 0, result.width, result.height); rctx.drawImage(person, 0, 0);
     compositeRef.current = result;
   }
-  function cropRect() {
-    const src = sourceRef.current!; const aspect = size.w / size.h; const srcAspect = src.width / src.height;
-    let cw = srcAspect > aspect ? src.height * aspect : src.width;
-    let ch = srcAspect > aspect ? src.height : src.width / aspect;
-    cw /= zoom; ch /= zoom;
+  function cropDims(z: number, spec: SizeSpec = size) { const src = sourceRef.current; if (!src) return { w: 1, h: 1 }; const aspect = spec.w / spec.h; let w = src.width; let h = src.width / aspect; if (h > src.height) { h = src.height; w = src.height * aspect; } return { w: w / z, h: h / z }; } function clampOffset(o: { x: number; y: number }, z: number, spec: SizeSpec = size) { const src = sourceRef.current; if (!src) return o; const d = cropDims(z, spec); const mx = Math.max(0, (src.width - d.w) / (2 * src.width)); const my = Math.max(0, (src.height - d.h) / (2 * src.height)); return { x: Math.max(-mx, Math.min(mx, o.x)), y: Math.max(-my, Math.min(my, o.y)) }; } function zoomAtCenter(next: number) { const z = Math.max(1, Math.min(2.5, next)); setZoom(z); setOffset((o) => clampOffset(o, z)); } function onPreviewPointerDown(e: ReactPointerEvent<HTMLCanvasElement>) { e.currentTarget.setPointerCapture(e.pointerId); pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pointersRef.current.size >= 2) { pinchRef.current = null; dragRef.current = null; } else { dragRef.current = { x: e.clientX, y: e.clientY }; } } function onPreviewPointerMove(e: ReactPointerEvent<HTMLCanvasElement>) { if (!pointersRef.current.has(e.pointerId)) return; pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); const src = sourceRef.current; if (!src) return; const rect = e.currentTarget.getBoundingClientRect(); const pts = Array.from(pointersRef.current.values()); if (pts.length >= 2) { const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y); const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }; if (!pinchRef.current) { pinchRef.current = { dist: Math.max(1, dist), zoom, offset, mid }; return; } const start = pinchRef.current; const z = Math.max(1, Math.min(2.5, start.zoom * (dist / start.dist))); const d0 = cropDims(start.zoom); const d1 = cropDims(z); const px = (start.mid.x - rect.left) / rect.width; const py = (start.mid.y - rect.top) / rect.height; const qx = (mid.x - rect.left) / rect.width; const qy = (mid.y - rect.top) / rect.height; const pointX = 0.5 + start.offset.x + (px - 0.5) * (d0.w / src.width); const pointY = 0.5 + start.offset.y + (py - 0.5) * (d0.h / src.height); setZoom(z); setOffset(clampOffset({ x: pointX - (qx - 0.5) * (d1.w / src.width) - 0.5, y: pointY - (qy - 0.5) * (d1.h / src.height) - 0.5 }, z)); return; } if (!dragRef.current) { dragRef.current = { x: e.clientX, y: e.clientY }; return; } const dx = e.clientX - dragRef.current.x; const dy = e.clientY - dragRef.current.y; dragRef.current = { x: e.clientX, y: e.clientY }; const d = cropDims(zoom); setOffset((o) => clampOffset({ x: o.x - (dx / rect.width) * (d.w / src.width), y: o.y - (dy / rect.height) * (d.h / src.height) }, zoom)); } function onPreviewPointerEnd(e: ReactPointerEvent<HTMLCanvasElement>) { pointersRef.current.delete(e.pointerId); pinchRef.current = null; const rest = Array.from(pointersRef.current.values()); dragRef.current = rest.length === 1 ? { x: rest[0].x, y: rest[0].y } : null; } function cropRect() {
+    const src = sourceRef.current!;
+    const { w: cw, h: ch } = cropDims(zoom);
+    // centred crop; zoom is applied inside cropDims
+    // centre stays fixed while zooming
     const cx = Math.max(cw / 2, Math.min(src.width - cw / 2, src.width / 2 + offset.x * src.width));
     const cy = Math.max(ch / 2, Math.min(src.height - ch / 2, src.height / 2 + offset.y * src.height));
     return { x: cx - cw / 2, y: cy - ch / 2, w: cw, h: ch };
@@ -189,17 +189,17 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
         <>
           <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
             <h2 className="text-xl font-bold text-slate-900">Adjust your photo</h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">Drag the photograph within the frame to align your face and shoulders, then enlarge the preview to inspect the result clearly before downloading.</p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">Drag the photograph to centre the face. Pinch with two fingers, tap + / −, or use the Zoom slider — zoom stays anchored, so the picture will not jump to the side.</p>
             <div className="relative mx-auto mt-5 w-full max-w-[360px]">
               <canvas ref={previewRef} aria-label="Passport photo preview" className="block h-auto w-full cursor-move touch-none rounded-xl shadow-md ring-1 ring-slate-300" style={{ aspectRatio: `${size.w} / ${size.h}` }}
-                onPointerDown={(e) => { dragRef.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
-                onPointerMove={(e) => { if (!dragRef.current || !sourceRef.current) return; const rect = (e.target as HTMLElement).getBoundingClientRect(); const r = cropRect(); const dx = e.clientX - dragRef.current.x; const dy = e.clientY - dragRef.current.y; dragRef.current = { x: e.clientX, y: e.clientY }; setOffset((o) => ({ x: o.x - (dx / rect.width) * (r.w / sourceRef.current!.width), y: o.y - (dy / rect.height) * (r.h / sourceRef.current!.height) })); }}
-                onPointerUp={() => { dragRef.current = null; }} onPointerCancel={() => { dragRef.current = null; }} /><button type="button" onClick={openZoomPreview} aria-label="Enlarge preview" className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-slate-950/80 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur transition hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"><Maximize2 className="h-4 w-4" /> Enlarge</button>
+                onPointerDown={onPreviewPointerDown}
+                onPointerMove={onPreviewPointerMove}
+                onPointerUp={onPreviewPointerEnd} onPointerCancel={onPreviewPointerEnd} /><button type="button" onClick={openZoomPreview} aria-label="Enlarge preview" className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-slate-950/80 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur transition hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"><Maximize2 className="h-4 w-4" /> Enlarge</button>
             </div>
             <button type="button" onClick={openZoomPreview} className="mx-auto mt-4 flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-slate-800"><ZoomIn className="h-4 w-4" /> Enlarge preview</button><p className="mt-2 text-center text-xs font-medium text-slate-500">Enlarge the preview to see clearly how your picture is set before downloading.</p><div className="mx-auto mt-5 grid max-w-xl gap-4">
-              <label className="text-sm font-semibold text-slate-700">Zoom <input aria-label="Zoom" type="range" min="1" max="2.5" step="0.01" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="mt-1 w-full" /></label>
+              <div className="text-sm font-semibold text-slate-700"><span>Zoom · {Math.round(zoom * 100)}%</span><span className="float-right flex gap-2"><button type="button" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => zoomAtCenter(zoom - 0.1)} className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-sky-300 disabled:opacity-40"><ZoomOut className="h-4 w-4" /></button><button type="button" aria-label="Zoom in" disabled={zoom >= 2.5} onClick={() => zoomAtCenter(zoom + 0.1)} className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-sky-300 disabled:opacity-40"><ZoomIn className="h-4 w-4" /></button></span><input aria-label="Zoom" type="range" min="1" max="2.5" step="0.01" value={zoom} onChange={(e) => zoomAtCenter(Number(e.target.value))} className="mt-2 w-full accent-sky-600" /></div>
               <label className="text-sm font-semibold text-slate-700">Edge Refinement <input aria-label="Edge Refinement" type="range" min="0" max="100" step="1" value={edge} onChange={(e) => setEdge(Number(e.target.value))} className="mt-1 w-full" /></label>
-              <button onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }); setEdge(50); }} className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700"><RotateCcw className="h-4 w-4" /> Reset position</button>
+              <button onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }); }} className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700"><RotateCcw className="h-4 w-4" /> Reset position & zoom</button>
             </div>
           </section>
           <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
@@ -218,7 +218,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
             <h2 className="text-xl font-bold text-slate-900">Standard photo sizes</h2>
             <div className="mt-4 grid gap-3">
               {SIZES.map((s) => (
-                <button key={s.id} onClick={() => setSizeId(s.id)} aria-pressed={sizeId === s.id} className={`rounded-2xl px-4 py-3 text-left text-sm font-semibold leading-6 ring-2 sm:text-base ${sizeId === s.id ? 'bg-blue-50 text-blue-900 ring-blue-600' : 'bg-white text-slate-700 ring-slate-200'}`}>{s.label}</button>
+                <button key={s.id} onClick={() => { setSizeId(s.id); setOffset((o) => clampOffset(o, zoom, s)); }} aria-pressed={sizeId === s.id} className={`rounded-2xl px-4 py-3 text-left text-sm font-semibold leading-6 ring-2 sm:text-base ${sizeId === s.id ? 'bg-blue-50 text-blue-900 ring-blue-600' : 'bg-white text-slate-700 ring-slate-200'}`}>{s.label}</button>
               ))}
             </div>
             <p className="mt-3 text-sm text-slate-600">Selected size: {size.w} × {size.h} mm · {mmPx(size.w)} × {mmPx(size.h)} pixels at 300 DPI.</p>
