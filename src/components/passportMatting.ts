@@ -2,7 +2,7 @@
 //
 // Model choice (researched Dec 2026):
 // - MODNet (Xenova/modnet): portrait matting model built for hair-level alpha
-//   mattes, Apache-2.0, quantized ONNX is ~6.6 MB and runs fully on-device
+//   mattes, Apache-2.0, fp32 ONNX is ~26 MB (its config recommends fp32; the quantized build degraded the matte in testing) and runs fully on-device
 //   via ONNX Runtime Web (WASM). This is the same class of matting that
 //   dedicated background-remover sites use, instead of a coarse selfie
 //   segmentation mask (MediaPipe, ~256px internal) that tears at hair and
@@ -18,7 +18,7 @@
 const ORT_VERSION = '1.20.1';
 const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
 const MODEL_URL =
-  'https://huggingface.co/Xenova/modnet/resolve/main/onnx/model_quantized.onnx';
+  'https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx';
 
 export type MattingResult = { mask: HTMLCanvasElement; model: string };
 
@@ -47,7 +47,7 @@ function loadScript(src: string): Promise<void> {
 async function getSession(onProgress?: (msg: string) => void): Promise<any> {
   if (!sessionPromise) {
     sessionPromise = (async () => {
-      onProgress?.('Downloading clean-edge model (6.6 MB, one time)…');
+      onProgress?.('Downloading clean-edge model (26 MB, one time)…');
       await loadScript(ORT_BASE + 'ort.wasm.min.js');
       const ort = (window as any).ort;
       if (!ort) throw new Error('onnxruntime unavailable');
@@ -88,7 +88,7 @@ export async function segmentWithModNet(
     // normalize mean/std 0.5. We use shortest edge 672 for finer hair detail;
     // the final passport output is 600px wide, so this is effectively full-res.
     const shortest = Math.min(src.width, src.height);
-    const scale = Math.min(672 / shortest, 1024 / Math.max(src.width, src.height), 1.5);
+    const scale = Math.min(512 / shortest, 1024 / Math.max(src.width, src.height), 1.5);
     const w = Math.max(32, Math.round((src.width * scale) / 32) * 32);
     const h = Math.max(32, Math.round((src.height * scale) / 32) * 32);
     const input = document.createElement('canvas');
@@ -111,10 +111,10 @@ export async function segmentWithModNet(
     const feeds: Record<string, any> = {};
     feeds[session.inputNames[0]] = tensor;
     const results = await session.run(feeds);
-    const out = results[session.outputNames[0]];
+    const out = results[session.outputNames[session.outputNames.length - 1]];
     const matte: Float32Array = out.data;
     if (!matte || matte.length < plane) throw new Error('bad matte output');
-    const mask = document.createElement('canvas');
+    const seenBg = new Uint8Array(plane); const stack: number[] = []; const pushBg = (idx: number) => { if (!seenBg[idx] && matte[idx] < 0.5) { seenBg[idx] = 1; stack.push(idx); } }; for (let x = 0; x < w; x++) { pushBg(x); pushBg((h - 1) * w + x); } for (let y = 0; y < h; y++) { pushBg(y * w); pushBg(y * w + w - 1); } while (stack.length) { const idx = stack.pop() as number; const x = idx % w; const y = (idx / w) | 0; if (x > 0) pushBg(idx - 1); if (x < w - 1) pushBg(idx + 1); if (y > 0) pushBg(idx - w); if (y < h - 1) pushBg(idx + w); } for (let i = 0; i < plane; i++) { if (matte[i] < 0.5 && !seenBg[i]) matte[i] = 1; } const mask = document.createElement('canvas');
     mask.width = w;
     mask.height = h;
     const mctx = mask.getContext('2d')!;
@@ -136,7 +136,7 @@ export async function segmentWithModNet(
   return withTimeout(run(), 90000);
 }
 
-const clamp255 = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v);
+let compositeCache: any = null; const clamp255 = (v: number) => (v < 0 ? 0 : v > 255 ? 255 : v);
 
 /**
  * Composite the person over a solid background colour with clean edges:
@@ -160,7 +160,7 @@ export function buildCleanComposite(
   brightness: number,
   enhance: boolean,
 ): HTMLCanvasElement {
-  const w = src.width;
+  if (compositeCache && compositeCache.src === src && compositeCache.mask === mask && compositeCache.colorValue === colorValue && compositeCache.edge === edge && compositeCache.brightness === brightness && compositeCache.enhance === enhance) return compositeCache.result; const w = src.width;
   const h = src.height;
   const sctx = src.getContext('2d')!;
   const srcData = sctx.getImageData(0, 0, w, h);
@@ -260,6 +260,6 @@ export function buildCleanComposite(
     rctx.fillStyle = colorValue;
     rctx.fillRect(0, 0, w, h);
   }
-  rctx.drawImage(person, 0, 0);
+  rctx.drawImage(person, 0, 0); compositeCache = { src, mask, colorValue, edge, brightness, enhance, result };
   return result;
 }
