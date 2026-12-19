@@ -43,8 +43,8 @@ export const DEFAULT_CORNERS: QuadCorners = [
  * Detects the four corners of a rectangular document against its background
  * using brightness contrast, Sobel edge energy, and radial quadrant search.
  */
-export function detectDocumentCorners(sourceCanvas: HTMLCanvasElement): QuadCorners {
-  const maxSide = 260;
+function largestComponentMask(mask: Uint8Array, w: number, h: number): Uint8Array { const seen = new Uint8Array(w * h); let best: number[] = []; for (let start = 0; start < mask.length; start++) { if (!mask[start] || seen[start]) continue; const comp: number[] = []; const stack = [start]; seen[start] = 1; while (stack.length) { const idx = stack.pop() as number; comp.push(idx); const x = idx % w; const y = (idx / w) | 0; const nb = [x > 0 ? idx - 1 : -1, x < w - 1 ? idx + 1 : -1, y > 0 ? idx - w : -1, y < h - 1 ? idx + w : -1]; for (const n of nb) { if (n >= 0 && mask[n] && !seen[n]) { seen[n] = 1; stack.push(n); } } } if (comp.length > best.length) best = comp; } const out = new Uint8Array(w * h); for (const idx of best) out[idx] = 1; return out; } export function detectDocumentCorners(sourceCanvas: HTMLCanvasElement): QuadCorners {
+  const maxSide = 420;
   const scale = Math.min(1, maxSide / Math.max(sourceCanvas.width, sourceCanvas.height));
   const w = Math.max(40, Math.round(sourceCanvas.width * scale));
   const h = Math.max(40, Math.round(sourceCanvas.height * scale));
@@ -125,7 +125,7 @@ export function detectDocumentCorners(sourceCanvas: HTMLCanvasElement): QuadCorn
 
     const coverage = activePixels / (w * h);
     if (coverage > 0.14 && coverage < 0.94) {
-      const quad = extractExtremeQuadFromMask(mask, w, h);
+      const quad = extractExtremeQuadFromMask(largestComponentMask(mask, w, h), w, h);
       if (isValidQuad(quad)) return quad;
     }
   }
