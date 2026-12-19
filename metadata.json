@@ -1,0 +1,6 @@
+{
+  "name": "Scanly — Document Scanner & Passport Photo",
+  "description": "Use Scanly, a free PDF scanner and document scanner app to scan to PDF, edit background of photo, and make a passport size photo online with no sign-up required.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
