@@ -61,7 +61,7 @@ export default function App() {
         {view === 'passport' && <PassportPhotoTool onBackHome={() => navigate('home')} />}
         {view === 'privacy' && <LegalPage type="privacy" onBackHome={() => navigate('home')} />}
         {view === 'terms' && <LegalPage type="terms" onBackHome={() => navigate('home')} />}
-        <SiteFooter onOpenPrivacy={() => navigate('privacy')} onOpenTerms={() => navigate('terms')} />
+        <SiteFooter onOpenHome={() => navigate('home')} onOpenPrivacy={() => navigate('privacy')} onOpenTerms={() => navigate('terms')} />
       </div>
       <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 backdrop-blur" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <div className="mx-auto grid max-w-md grid-cols-3">
