@@ -182,7 +182,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
         <div className="mt-4 flex flex-wrap gap-3">
           <button onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-3 font-bold text-white shadow-sm"><Upload className="h-5 w-5" /> Upload Photo</button>
           <button onClick={openCamera} className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-3 font-bold text-white shadow-sm"><Camera className="h-5 w-5" /> Take a Selfie</button>
-          <input ref={fileRef} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+          <input ref={fileRef} type="file" accept="image/*,.heic,.heif" aria-label="Upload passport photo" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
         {busy && <p className="mt-4 rounded-2xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-800">{busy}</p>}
         {notice && <p className="mt-4 rounded-2xl bg-emerald-50 px-4 py-3 text-sm leading-6 text-emerald-900">{notice}</p>}
