@@ -3,7 +3,7 @@ import { FileText, Home, UserCheck } from 'lucide-react';
 import { HomePage } from './components/HomePage';
 import { DocumentScannerTool } from './components/DocumentScannerTool';
 import { PassportPhotoTool } from './components/PassportPhotoTool';
-import { LegalPage } from './components/LegalPages';
+import { LegalPage } from './components/LegalPage';
 import { SiteFooter } from './components/SiteFooter';
 
 type AppView = 'home' | 'scanner' | 'passport' | 'privacy' | 'terms';
