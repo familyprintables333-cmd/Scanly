@@ -315,7 +315,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
         multiple
         onChange={handleFilesSelected}
         aria-label="Upload document" className="block w-full max-w-sm rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-3 text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:font-bold file:text-white"
-        aria-label="Upload document photos"
+        
       />
 
       {/* Tool Header — subtitle wraps cleanly, never cut off */}
