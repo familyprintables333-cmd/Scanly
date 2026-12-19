@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Camera, Check, ChevronLeft, Download, Maximize2, Printer, RotateCcw, Upload, X, ZoomIn, ZoomOut } from 'lucide-react'; import { ASSETS } from '../constants/assets';
+import { Camera, Check, ChevronLeft, Download, Maximize2, Printer, RotateCcw, Upload, X, ZoomIn, ZoomOut } from 'lucide-react'; import { segmentWithModNet, buildCleanComposite } from './passportMatting'; import { ASSETS } from '../constants/assets';
 
 type SizeSpec = { id: string; label: string; w: number; h: number; note?: string };
 const SIZES: SizeSpec[] = [
@@ -47,7 +47,7 @@ function loadSegmenter(): Promise<any> {
   });
   return segPromise;
 }
-async function segmentPerson(source: HTMLCanvasElement): Promise<HTMLCanvasElement> {
+async function segmentPerson(source: HTMLCanvasElement, onProgress?: (msg: string) => void): Promise<HTMLCanvasElement> { try { const r = await segmentWithModNet(source, onProgress); (window as any).__scanlyMattingModel = r.model; return r.mask; } catch { (window as any).__scanlyMattingModel = 'MediaPipe fallback'; onProgress?.('Clean-edge model unavailable, using fallback…'); return segmentPersonFallback(source); } } async function segmentPersonFallback(source: HTMLCanvasElement): Promise<HTMLCanvasElement> {
   const seg = await loadSegmenter();
   const scale = Math.min(1, 1600 / Math.max(source.width, source.height));
   const input = makeCanvas(source.width * scale, source.height * scale);
@@ -77,7 +77,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
   const [zoom, setZoom] = useState(1);
-  const [edge, setEdge] = useState(65);
+  const [edge, setEdge] = useState(55); const [brightness, setBrightness] = useState(0); const [enhance, setEnhance] = useState(false); const [modelUsed, setModelUsed] = useState('');
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [showSheet, setShowSheet] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false); const [tick, setTick] = useState(0); const [showRewarded, setShowRewarded] = useState(false);   const [zoomPreview, setZoomPreview] = useState<string | null>(null);   const [previewScale, setPreviewScale] = useState(1); const [rewardedMsg, setRewardedMsg] = useState(''); const pendingRef = useRef<(() => void) | null>(null);
@@ -93,7 +93,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
   const size = SIZES.find((s) => s.id === sizeId) || SIZES[0];
   const color = COLORS.find((c) => c.id === colorId) || COLORS[0];
 
-  function buildComposite() {
+  function buildComposite() { const src = sourceRef.current; if (!src) return; compositeRef.current = buildCleanComposite(src, maskRef.current, color.value, edge, brightness, enhance); } function buildCompositeLegacy() {
     const src = sourceRef.current; if (!src) return;
     if (color.value === 'original' || !maskRef.current) { const c = makeCanvas(src.width, src.height); c.getContext('2d')!.drawImage(src, 0, 0); compositeRef.current = c; return; }
     const mask = maskRef.current; const mctx = mask.getContext('2d')!;
@@ -145,12 +145,12 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
     const prev = previewRef.current; if (prev) { prev.width = mmPx(size.w) * 2; prev.height = mmPx(size.h) * 2; drawPhoto(prev.getContext('2d')!, prev.width, prev.height); }
     if (showSheet && sheetRef.current) { const s = sheetCanvas(0.5); sheetRef.current.width = s.width; sheetRef.current.height = s.height; sheetRef.current.getContext('2d')!.drawImage(s, 0, 0); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasPhoto, colorId, edge, zoom, offset, sizeId, showSheet, tick]);
+  }, [hasPhoto, colorId, edge, brightness, enhance, zoom, offset, sizeId, showSheet, tick]);
 
   useEffect(() => { if (!zoomPreview) return; const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setZoomPreview(null); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [zoomPreview]); async function acceptCanvas(canvas: HTMLCanvasElement) {
     sourceRef.current = canvas; maskRef.current = null; compositeRef.current = canvas;
     setZoom(1); setOffset({ x: 0, y: 0 }); setHasPhoto(true); setNotice(''); setBusy('Preparing your photograph and refining the background edges…');
-    try { maskRef.current = await segmentPerson(canvas); setColorId('white'); setNotice('Your photograph is ready. Choose a background colour below, drag the picture to align your face and shoulders, and enlarge the preview to inspect it before downloading.'); }
+    try { maskRef.current = await segmentPerson(canvas, setBusy); setModelUsed((window as any).__scanlyMattingModel || ''); setColorId('white'); setNotice('Your photograph is ready. Choose a background colour below, drag the picture to align your face and shoulders, and enlarge the preview to inspect it before downloading.'); }
     catch { maskRef.current = null; setColorId('original'); setNotice('We could not clean the background cleanly, so your original photo is shown unchanged. Try a photo with your face and shoulders clearly visible.'); }
     finally { setBusy(''); setTick((t) => t + 1); }
   }
@@ -203,7 +203,7 @@ export function PassportPhotoTool({ onBackHome }: { onBackHome: () => void }) {
             </div>
           </section>
           <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7">
-            <h2 className="text-xl font-bold text-slate-900">Background colour</h2>
+            <h2 className="text-xl font-bold text-slate-900">Photo brightness &amp; enhance</h2><p className="mt-1 text-sm leading-6 text-slate-600">Improve a dark or dull photo. This applies to the preview and your download.</p><label className="mt-4 block text-sm font-semibold text-slate-700">Brightness · {brightness > 0 ? '+' + brightness : brightness}<input aria-label="Brightness" type="range" min="-50" max="50" step="1" value={brightness} onChange={(e) => setBrightness(Number(e.target.value))} className="mt-2 w-full accent-blue-600" /></label><div className="mt-3 flex flex-wrap gap-2"><button type="button" aria-pressed={enhance} onClick={() => setEnhance((v) => !v)} className={enhance ? 'rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white' : 'rounded-full bg-slate-100 px-5 py-2.5 text-sm font-bold text-slate-800 ring-1 ring-slate-300'}>{enhance ? 'Auto enhance: On' : 'Auto enhance'}</button><button type="button" onClick={() => { setBrightness(0); setEnhance(false); }} className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-700 ring-1 ring-slate-300">Reset brightness</button></div>{modelUsed && <p className="mt-3 text-xs font-semibold text-slate-500">Clean edges: {modelUsed} matting, processed on your device.</p>}<h2 className="mt-8 text-xl font-bold text-slate-900">Background colour</h2>
             <p className="mt-1 text-sm leading-6 text-slate-600">Only the backdrop changes — your face, hair and clothing remain sharp and fully intact. If fine hair needs a softer or cleaner outline, adjust Edge Refinement above.</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {COLORS.map((c) => (
