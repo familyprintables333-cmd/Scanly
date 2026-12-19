@@ -88,7 +88,7 @@ export async function segmentWithModNet(
     // normalize mean/std 0.5. We use shortest edge 672 for finer hair detail;
     // the final passport output is 600px wide, so this is effectively full-res.
     const shortest = Math.min(src.width, src.height);
-    const scale = Math.min(512 / shortest, 1024 / Math.max(src.width, src.height), 1.5);
+    const scale = Math.min(640 / shortest, 1280 / Math.max(src.width, src.height), 1.5);
     const w = Math.max(32, Math.round((src.width * scale) / 32) * 32);
     const h = Math.max(32, Math.round((src.height * scale) / 32) * 32);
     const input = document.createElement('canvas');
@@ -207,7 +207,7 @@ export function buildCleanComposite(
     }
   }
   const brightAdd = brightness * 1.2;
-  const low = 0.03 + (edge / 100) * 0.12;
+  const low = 0.04 + (edge / 100) * 0.1; const edgeWidth = 0.62 - (edge / 100) * 0.3;
   const out = new ImageData(w, h);
   const op = out.data;
   for (let i = 0; i < px.length; i += 4) {
@@ -221,11 +221,11 @@ export function buildCleanComposite(
         op[i + 3] = 0;
         continue;
       }
-      const t = Math.min(1, (a - low) / (0.92 - low));
-      aOut = Math.round(255 * t * t * (3 - 2 * t));
-      if (a < 0.92) {
+      const t = Math.min(1, (a - low) / edgeWidth);
+      aOut = Math.round(255 * Math.pow(t * t * (3 - 2 * t), 0.9));
+      if (a < 0.98) {
         const denom = Math.max(a, 0.18);
-        const strength = a > 0.35 ? 0.85 : 0.55;
+        const strength = a > 0.35 ? 0.9 : 0.6;
         const fr = clamp255(Math.min(r + 60, (r - (1 - a) * bg[i]) / denom));
         const fg = clamp255(Math.min(g + 60, (g - (1 - a) * bg[i + 1]) / denom));
         const fb = clamp255(Math.min(b + 60, (b - (1 - a) * bg[i + 2]) / denom));
