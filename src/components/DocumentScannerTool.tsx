@@ -314,7 +314,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
         accept="image/*,.heic,.heif"
         multiple
         onChange={handleFilesSelected}
-        className="hidden"
+        aria-label="Upload document" className="block w-full max-w-sm rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-3 text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:font-bold file:text-white"
         aria-label="Upload document photos"
       />
 
@@ -414,7 +414,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
               Scan a Document Page
             </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed mb-8">
-              Capture receipts, forms, notes, or certificates with your camera or choose photos from your device, including iPhone HEIC files. Corners are detected automatically so every page looks straight and clear.
+              Capture receipts, forms, notes, or certificates with your camera or choose photos from your device, then straighten, enhance and download a clean PDF or JPG. including iPhone HEIC files. Corners are detected automatically so every page looks straight and clear.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-md mx-auto">
