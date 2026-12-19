@@ -37,7 +37,7 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
 
       <section aria-label="Scanly tools" className="mt-8 grid gap-5 md:grid-cols-2">
         <article className="group overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">
-          <ResilientImage src={ASSETS.docScanner3d} fallbackIcon={FileText} fallbackLabel="Document Scanner" alt="Document scanner app scanning a paper document to PDF" className="h-56 w-full object-cover sm:h-64" />
+          <ResilientImage src={ASSETS.docScanner3d} fallbackIcon={<FileText className="h-14 w-14" aria-hidden="true" />} fallbackLabel="Document Scanner" alt="Document scanner app scanning a paper document to PDF" className="h-56 w-full object-cover sm:h-64" />
           <div className="p-6 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-700"><FileText className="h-4 w-4" /> Scan to PDF</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">Document Scanner</h2>
@@ -46,7 +46,7 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
           </div>
         </article>
         <article className="group overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">
-          <ResilientImage src={ASSETS.passportPhoto3d} fallbackIcon={UserCheck} fallbackLabel="Passport Photo Maker" alt="Passport photo online maker preparing a passport size photo with a clean background" className="h-56 w-full object-cover sm:h-64" />
+          <ResilientImage src={ASSETS.passportPhoto3d} fallbackIcon={<UserCheck className="h-14 w-14" aria-hidden="true" />} fallbackLabel="Passport Photo Maker" alt="Passport photo online maker preparing a passport size photo with a clean background" className="h-56 w-full object-cover sm:h-64" />
           <div className="p-6 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-700"><UserCheck className="h-4 w-4" /> Passport photo online</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">Passport Photo Maker</h2>
