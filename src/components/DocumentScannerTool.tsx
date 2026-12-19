@@ -420,7 +420,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
                 className="inline-flex items-center justify-center gap-2.5 min-h-[52px] px-5 rounded-2xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-base font-semibold shadow-sm transition-colors"
               >
                 <Camera className="w-5 h-5" />
-                <span>Take a Photo</span>
+                <span>Scan a file</span>
               </button>
               <button
                 type="button"
@@ -428,7 +428,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
                 className="inline-flex items-center justify-center gap-2.5 min-h-[52px] px-5 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 text-base font-semibold transition-colors"
               >
                 <Upload className="w-5 h-5" />
-                <span>Upload Photo</span>
+                <span>Upload a file</span>
               </button>
             </div>
 
