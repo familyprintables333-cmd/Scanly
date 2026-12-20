@@ -37,7 +37,7 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
 
       <section aria-label="Scanly tools" className="mt-8 grid gap-5 md:grid-cols-2">
         <article className="group relative overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">
-          <ResilientImage src={ASSETS.docScanner3d} fallbackIcon={<FileText className="h-14 w-14" aria-hidden="true" />} fallbackLabel="Document Scanner" alt="Document scanner app scanning a paper document to PDF" className="h-56 w-full object-cover sm:h-64" />
+          <DocumentScannerBanner />
           <div className="p-6 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-700"><FileText className="h-4 w-4" /> Scan to PDF</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">Document Scanner</h2>
@@ -72,10 +72,10 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
         </ol>
       </section>
 
-      <section className="mt-12 rounded-[2rem] bg-white p-6 shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 sm:p-10">
+      <section className="relative mt-12 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#071426] via-[#0b2a52] to-sky-800 p-6 shadow-2xl shadow-sky-950/25 ring-1 ring-white/10 sm:p-10">
         <div className="max-w-2xl">
-          <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-blue-700">Why Scanly</p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Professional Tools, Without the Clutter</h2>
+          <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-cyan-200">Why Scanly</p>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Professional Tools, Without the Clutter</h2>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {WHY.map((w) => (
