@@ -4,7 +4,7 @@ import { HomePage } from './components/HomePage';
 import { DocumentScannerTool } from './components/DocumentScannerTool';
 import { PassportPhotoTool } from './components/PassportPhotoTool';
 import { LegalPage } from './components/LegalPage';
-import { SiteFooter } from './components/SiteFooter'; import { ASSETS } from './constants/assets';
+import { SiteFooter } from './components/SiteFooter'; import { AnimatedScanlyLogo } from './components/AnimatedScanlyLogo';
 
 type AppView = 'home' | 'scanner' | 'passport' | 'privacy' | 'terms';
 const SITE = 'https://scanly-personal-28ca.vercel.app';
@@ -54,7 +54,7 @@ export default function App() {
     { view: 'passport' as AppView, label: 'Passport', Icon: UserCheck },
   ];
   return (
-    <div className="min-h-screen bg-[#eef4fa] font-sans text-slate-900 antialiased">{showSplash && (<div aria-hidden="true" className="scanly-splash pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-b from-white via-[#eef6ff] to-[#dbeafe]"><div className="flex flex-col items-center px-6 text-center"><div className="scanly-splash-logo relative overflow-hidden rounded-[2rem] shadow-2xl shadow-sky-900/20 ring-1 ring-sky-100"><img src={ASSETS.scanlyLogo} alt="" className="block h-32 w-32 object-contain sm:h-36 sm:w-36" /><span className="scanly-scan-line absolute left-3 right-3 top-0 h-1 rounded-full bg-gradient-to-r from-transparent via-sky-500 to-transparent shadow-[0_0_18px_rgba(14,165,233,0.9)]" /></div><p className="mt-6 text-3xl font-extrabold tracking-tight text-slate-950">Scanly</p><p className="mt-2 text-sm font-semibold text-slate-600">Document Scanner &amp; Passport Photo</p></div></div>)}
+    <div className="min-h-screen bg-[#eef4fa] font-sans text-slate-900 antialiased">{showSplash && (<div aria-hidden="true" className="scanly-splash pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-white"><AnimatedScanlyLogo src="/scanly-logo.jpg" alt="Scanly" lineClassName="scanly-scan-line" className="scanly-splash-logo h-44 w-44 rounded-[2rem] sm:h-48 sm:w-48" /><div className="scanly-splash-text absolute inset-x-0 top-[calc(50%+6.5rem)] px-6 text-center sm:top-[calc(50%+7rem)]"><p className="text-3xl font-extrabold tracking-tight text-slate-950">Scanly</p><p className="mt-2 text-sm font-semibold text-slate-600">Document Scanner &amp; Passport Photo</p></div></div>)}
       <div className="pb-28">
         {view === 'home' && <HomePage onOpenScanner={() => navigate('scanner')} onOpenPassport={() => navigate('passport')} />}
         {view === 'scanner' && <DocumentScannerTool onBackHome={() => navigate('home')} />}
