@@ -1,6 +1,6 @@
 import { ArrowRight, CheckCircle2, FileText, ScanLine, ShieldCheck, Smartphone, UserCheck, Zap, Download, SlidersHorizontal, Upload } from 'lucide-react';
  
- import { AnimatedScanlyLogo } from './AnimatedScanlyLogo';
+ import { AnimatedScanlyLogo } from './AnimatedScanlyLogo'; import { ASSETS } from '../constants/assets'; import { ResilientImage } from './ResilientImage';
 
 interface HomePageProps { onOpenScanner: () => void; onOpenPassport: () => void; }
 
@@ -92,46 +92,7 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
 }
 
 
-function PassportSilhouette({ className = '' }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={`relative block overflow-hidden bg-gradient-to-b from-sky-50 via-sky-100 to-sky-200 ${className}`}>
-      <span className="absolute left-1/2 top-[17%] block aspect-square h-[40%] -translate-x-1/2 rounded-full bg-gradient-to-br from-[#f4cfab] to-[#d99a68] shadow-[inset_-6px_-8px_12px_rgba(120,72,20,0.25)]" />
-      <span className="absolute left-1/2 top-[13%] block h-[23%] w-[48%] -translate-x-1/2 rounded-t-full bg-gradient-to-br from-[#33261a] to-[#0f172a]" />
-      <span className="absolute left-[36%] top-[33%] block aspect-square h-[5%] rounded-full bg-slate-900" /><span className="absolute right-[36%] top-[33%] block aspect-square h-[5%] rounded-full bg-slate-900" /><span className="absolute left-[23%] top-[40%] block h-[8%] w-[15%] rounded-full bg-rose-300/80 blur-[1px]" /><span className="absolute right-[23%] top-[40%] block h-[8%] w-[15%] rounded-full bg-rose-300/80 blur-[1px]" /><span className="absolute left-1/2 top-[39%] block h-[11%] w-[24%] -translate-x-1/2 rounded-b-full border-b-[3px] border-[#9a5a34]" /><span className="absolute bottom-[-10%] left-1/2 block h-[46%] w-[84%] -translate-x-1/2 rounded-t-full bg-gradient-to-br from-[#16406f] via-[#0b2a52] to-[#071426] shadow-[inset_0_8px_14px_rgba(255,255,255,0.18)]" />
-      <span className="absolute bottom-0 left-1/2 block h-[30%] w-[24%] -translate-x-1/2 bg-gradient-to-b from-white to-sky-100 [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
-    </span>
-  );
-}
-
-function PassportSizeBanner() {
-  return (
-    <div role="img" aria-label="Passport photo online maker showing passport size photos in 35 by 45 millimetre, 2 by 2 inch USA, and A4 print sheet sizes with a clean background" className="relative flex h-56 items-center overflow-hidden bg-gradient-to-br from-[#071426] via-[#0b2a52] to-sky-700 px-4 py-6 sm:h-64 sm:px-6">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-sky-400/25 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-44 w-44 rounded-full bg-cyan-300/20 blur-3xl" />
-      <div className="relative flex w-full items-end justify-center gap-3 [perspective:900px] sm:gap-6">
-        <figure className="scanly-float w-[4.9rem] shrink-0 rounded-xl bg-white p-1.5 pb-2 shadow-[0_20px_38px_rgba(0,0,0,0.45)] ring-1 ring-white/60 [transform:rotateY(11deg)_rotateZ(-4deg)] sm:w-28">
-          <PassportSilhouette className="aspect-[35/45] rounded-lg" />
-          <figcaption className="mt-1.5 whitespace-nowrap text-center text-[8px] font-extrabold text-slate-700 sm:text-[10px]">35 × 45 mm</figcaption>
-        </figure>
-        <figure className="scanly-float-delay z-10 w-[6.75rem] shrink-0 rounded-2xl bg-white p-2 pb-2.5 shadow-[0_26px_48px_rgba(0,0,0,0.55)] ring-1 ring-white/70 sm:w-[8.5rem]">
-          <span className="relative block overflow-hidden rounded-xl"><PassportSilhouette className="aspect-square" /><span aria-hidden="true" className="scanly-doc-scan-line pointer-events-none absolute left-2 right-2 top-0 h-[3px] rounded-full bg-gradient-to-r from-transparent via-sky-500 to-transparent shadow-[0_0_14px_rgba(14,165,233,0.9)]" /></span>
-          <figcaption className="mt-2 whitespace-nowrap text-center text-[9px] font-extrabold text-slate-700 sm:text-[11px]">2 × 2 in · USA</figcaption>
-        </figure>
-        <figure className="scanly-float-slow w-[4.9rem] shrink-0 rounded-xl bg-white p-1.5 pb-2 shadow-[0_20px_38px_rgba(0,0,0,0.45)] ring-1 ring-white/60 [transform:rotateY(-11deg)_rotateZ(4deg)] sm:w-28">
-          <span className="grid grid-cols-3 gap-1 rounded-lg bg-slate-50 p-1 ring-1 ring-slate-200">
-            {Array.from({ length: 9 }).map((_, index) => (
-              <PassportSilhouette key={index} className="aspect-[35/45] rounded-[3px]" />
-            ))}
-          </span>
-          <figcaption className="mt-1.5 whitespace-nowrap text-center text-[8px] font-extrabold text-slate-700 sm:text-[10px]">A4 print sheet</figcaption>
-        </figure>
-      </div>
-    </div>
-  );
-}
-
-
-function DocumentScannerBanner() {
+function PassportSizeBanner() { return (<div className="relative h-56 overflow-hidden bg-[#dbeafe] sm:h-64"><ResilientImage src={ASSETS.passportPhoto3d} fallbackIcon={<UserCheck className="h-14 w-14" aria-hidden="true" />} fallbackLabel="Passport Photo Maker" alt="Passport photo online maker showing 3D passport size photo prints in 35 by 45 millimetre, 2 by 2 inch USA and A4 print sheet sizes" className="scanly-kenburns absolute inset-0 h-full w-full object-cover" /><div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071426]/70 via-transparent to-sky-900/10" /><span aria-hidden="true" className="scanly-doc-scan-line pointer-events-none absolute left-5 right-5 top-0 h-1 rounded-full bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_18px_rgba(14,165,233,0.95)]" /><div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-center gap-2 sm:inset-x-5 sm:bottom-4 sm:gap-2.5"><span className="scanly-float rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black tracking-wide text-slate-800 shadow-lg shadow-black/25 ring-1 ring-white sm:text-xs">35 × 45 mm</span><span className="scanly-float-delay rounded-full bg-sky-600 px-3 py-1.5 text-[10px] font-black tracking-wide text-white shadow-lg shadow-black/25 ring-1 ring-white/40 sm:text-xs">2 × 2 in · USA</span><span className="scanly-float-slow rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black tracking-wide text-slate-800 shadow-lg shadow-black/25 ring-1 ring-white sm:text-xs">A4 print sheet</span></div></div>); } function DocumentScannerBanner() {
   return (
     <div role="img" aria-label="Document scanner app scanning a paper document to PDF with a blue scanning line" className="relative flex h-56 items-center justify-center overflow-hidden bg-gradient-to-br from-[#071426] via-[#0b2a52] to-sky-700 px-4 py-6 sm:h-64 sm:px-6">
       <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-16 h-44 w-44 rounded-full bg-sky-400/25 blur-3xl" />
