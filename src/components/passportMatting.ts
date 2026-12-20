@@ -207,7 +207,7 @@ export function buildCleanComposite(
     }
   }
   const brightAdd = brightness * 1.2;
-  const low = 0.04 + (edge / 100) * 0.1; const edgeWidth = 0.62 - (edge / 100) * 0.3;
+  const low = 0.06 + (edge / 100) * 0.12; const edgeWidth = 0.62 - (edge / 100) * 0.3;
   const out = new ImageData(w, h);
   const op = out.data;
   for (let i = 0; i < px.length; i += 4) {
