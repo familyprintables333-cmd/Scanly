@@ -433,7 +433,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
             </div>
 
             <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-500">
-              <span>Auto edge detection</span><span aria-hidden="true">·</span><span>Magic Colour &amp; Greyscale</span><span aria-hidden="true">·</span><span>Multi-page PDF</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1.5 text-[13px] font-bold text-sky-900 ring-1 ring-sky-100"><Scan className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" /> Auto Edge Detection</span><span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1.5 text-[13px] font-bold text-sky-900 ring-1 ring-sky-100"><SlidersHorizontal className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" /> Magic Colour &amp; Greyscale</span><span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1.5 text-[13px] font-bold text-sky-900 ring-1 ring-sky-100"><Layers className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" /> Multi-page PDF</span>
             </div>
           </div>
         </div>
