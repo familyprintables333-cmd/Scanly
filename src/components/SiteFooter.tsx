@@ -1,4 +1,4 @@
-import { ASSETS } from '../constants/assets';
+import { ASSETS } from '../constants/assets'; import { AnimatedScanlyLogo } from './AnimatedScanlyLogo';
 
 interface SiteFooterProps { onOpenPrivacy: () => void; onOpenTerms: () => void; onOpenHome: () => void; }
 
@@ -10,7 +10,7 @@ export function SiteFooter({ onOpenPrivacy, onOpenTerms, onOpenHome }: SiteFoote
       <div className="relative mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-14">
         <section aria-label="About Scanly" className="mx-auto flex max-w-2xl flex-col items-center text-center">
           <button type="button" onClick={onOpenHome} aria-label="Scanly home" className="group flex items-center gap-3 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071426]">
-            <img src={ASSETS.scanlyLogo} alt="Scanly scan app logo" loading="lazy" decoding="async" className="h-12 w-12 rounded-2xl object-contain shadow-lg shadow-black/30 ring-1 ring-white/15 transition-transform group-hover:scale-[1.03]" />
+            <AnimatedScanlyLogo alt="Scanly scan app logo" className="h-12 w-12 rounded-2xl shadow-lg shadow-black/30 ring-1 ring-white/15 transition-transform group-hover:scale-[1.03]" />
             <span className="text-left"><span className="block text-2xl font-extrabold leading-none tracking-tight">Scanly</span><span className="mt-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-300">Scan · Prepare · Share</span></span>
           </button>
           <p className="mt-5 max-w-xl text-sm leading-7 text-slate-300 sm:text-[15px]">A focused workspace for everyday documents and identity photos, designed to feel calm, clear and dependable.</p>
