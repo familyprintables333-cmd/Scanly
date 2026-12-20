@@ -225,7 +225,7 @@ export function buildCleanComposite(
       aOut = Math.round(255 * Math.pow(t * t * (3 - 2 * t), 0.9));
       if (a < 0.98) {
         const denom = Math.max(a, 0.18);
-        const strength = a > 0.35 ? 0.9 : 0.6;
+        const strength = a > 0.35 ? 0.95 : 0.75;
         const fr = clamp255(Math.min(r + 60, (r - (1 - a) * bg[i]) / denom));
         const fg = clamp255(Math.min(g + 60, (g - (1 - a) * bg[i + 1]) / denom));
         const fb = clamp255(Math.min(b + 60, (b - (1 - a) * bg[i + 2]) / denom));
