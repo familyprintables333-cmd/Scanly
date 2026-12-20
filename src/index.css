@@ -165,3 +165,71 @@ input[type="range"].scanly-slider::-moz-range-thumb {
     animation: none;
   }
 }
+
+
+/* Cute floating 3D banner cards and document scanning line. The
+   individual translate property keeps each card's 3D tilt intact. */
+.scanly-float {
+  animation: scanly-float 4.6s ease-in-out infinite;
+}
+.scanly-float-delay {
+  animation: scanly-float 5.1s ease-in-out -1.7s infinite;
+}
+.scanly-float-slow {
+  animation: scanly-float 5.7s ease-in-out -3.1s infinite;
+}
+@keyframes scanly-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -7px;
+  }
+}
+.scanly-doc-scan-line {
+  animation: scanly-doc-scan 3.4s ease-in-out infinite;
+}
+@keyframes scanly-doc-scan {
+  0% {
+    top: 5%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  46% {
+    top: 90%;
+    opacity: 1;
+  }
+  58%,
+  100% {
+    top: 90%;
+    opacity: 0;
+  }
+}
+.scanly-sparkle {
+  animation: scanly-sparkle 2.8s ease-in-out infinite;
+}
+@keyframes scanly-sparkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    scale: 0.8;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.15;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanly-float,
+  .scanly-float-delay,
+  .scanly-float-slow,
+  .scanly-sparkle {
+    animation: none;
+  }
+  .scanly-doc-scan-line {
+    display: none;
+  }
+}
