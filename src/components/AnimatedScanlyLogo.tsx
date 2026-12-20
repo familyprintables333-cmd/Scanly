@@ -1,4 +1,4 @@
-import { ASSETS } from '../constants/assets';
+ 
 
 type AnimatedScanlyLogoProps = {
   className?: string;
@@ -15,7 +15,7 @@ type AnimatedScanlyLogoProps = {
 export function AnimatedScanlyLogo({
   className = '',
   alt = 'Scanly logo',
-  src = ASSETS.scanlyLogo,
+  src = '/scanly-logo.jpg?v=2',
   lineClassName = 'scanly-logo-scan-line',
 }: AnimatedScanlyLogoProps) {
   return (
