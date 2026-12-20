@@ -233,3 +233,32 @@ input[type="range"].scanly-slider::-moz-range-thumb {
     display: none;
   }
 }
+
+
+/* Full 3D passport banner picture: slow glossy zoom/pan. */
+.scanly-kenburns {
+  animation: scanly-kenburns 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes scanly-kenburns {
+  from {
+    transform: scale(1.04) translateY(0);
+  }
+  to {
+    transform: scale(1.13) translateY(-2%);
+  }
+}
+/* One perceived opening logo: the in-app stage is only the scanning
+   line passing over the same centered logo, then the app. */
+.scanly-splash {
+  animation-duration: 1.15s;
+}
+.scanly-scan-line {
+  animation-duration: 0.85s;
+  animation-delay: 0.08s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanly-kenburns {
+    animation: none;
+  }
+}
