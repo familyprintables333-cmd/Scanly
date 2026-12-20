@@ -4,7 +4,7 @@ import { HomePage } from './components/HomePage';
 import { DocumentScannerTool } from './components/DocumentScannerTool';
 import { PassportPhotoTool } from './components/PassportPhotoTool';
 import { LegalPage } from './components/LegalPage';
-import { SiteFooter } from './components/SiteFooter'; import { AnimatedScanlyLogo } from './components/AnimatedScanlyLogo';
+import { SiteFooter } from './components/SiteFooter';
 
 type AppView = 'home' | 'scanner' | 'passport' | 'privacy' | 'terms';
 const SITE = 'https://scanly-personal-28ca.vercel.app';
@@ -25,7 +25,7 @@ function viewFromPath(path: string): AppView {
 function setMeta(selector: string, attr: string, value: string) { document.querySelector(selector)?.setAttribute(attr, value); }
 
 export default function App() {
-  const [view, setView] = useState<AppView>(() => viewFromPath(window.location.pathname)); const [showSplash, setShowSplash] = useState(true); useEffect(() => { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setShowSplash(false); return; } const t = window.setTimeout(() => setShowSplash(false), 1150); return () => window.clearTimeout(t); }, []);
+  const [view, setView] = useState<AppView>(() => viewFromPath(window.location.pathname));  
   const navigate = useCallback((next: AppView) => {
     setView(next);
     const path = ROUTES[next].path;
