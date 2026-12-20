@@ -330,7 +330,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div className="min-w-0">
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-cyan-200">Document Scanner App · Free PDF Scanner</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Scan to PDF, beautifully clear</h1>
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-cyan-200">Document Scanner App · Free PDF Scanner</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Scan to PDF with a Professional Document Scanner</h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-slate-200">Turn paper pages into a polished PDF — capture, straighten and enhance each page, then save a file that is ready to share.</p>
           </div>
         </div>
