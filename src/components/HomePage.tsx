@@ -1,6 +1,6 @@
-import { ArrowRight, CheckCircle2, FileText, ScanLine, ShieldCheck, Smartphone, UserCheck, Zap } from 'lucide-react';
+import { ArrowRight, CheckCircle2, FileText, ScanLine, ShieldCheck, Smartphone, UserCheck, Zap, Download, SlidersHorizontal, Upload } from 'lucide-react';
 import { ASSETS } from '../constants/assets';
-import { ResilientImage } from './ResilientImage';
+import { ResilientImage } from './ResilientImage'; import { AnimatedScanlyLogo } from './AnimatedScanlyLogo';
 
 interface HomePageProps { onOpenScanner: () => void; onOpenPassport: () => void; }
 
@@ -11,9 +11,9 @@ const WHY = [
   { icon: CheckCircle2, title: 'Ready to use', body: 'Export polished PDF and JPG files for printing, email and online submission.' },
 ];
 const STEPS = [
-  { num: '01', title: 'Add your file', body: 'Upload a document or portrait, or capture one with your camera.' },
-  { num: '02', title: 'Refine it', body: 'Straighten pages, improve clarity, or set the correct photo size and backdrop.' },
-  { num: '03', title: 'Save and share', body: 'Download a crisp file that is ready for the next step.' },
+  { num: '01', icon: Upload, title: 'Add Your File', body: 'Upload a document or portrait, or capture one with your camera.' },
+  { num: '02', icon: SlidersHorizontal, title: 'Refine Every Detail', body: 'Straighten pages and sharpen clarity, or set the exact photo size and a clean backdrop.' },
+  { num: '03', icon: Download, title: 'Save and Share', body: 'Download a polished PDF or JPG, ready to print, email, or submit online.' },
 ];
 
 export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
@@ -24,9 +24,9 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -left-20 h-72 w-72 rounded-full bg-cyan-300/15 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/80 to-transparent" />
         <div className="relative">
-          <ResilientImage src={ASSETS.scanlyLogo} alt="Scanly scan app logo for scanning documents to PDF and making passport size photos online" className="mx-auto h-24 w-24 rounded-[1.6rem] object-contain shadow-2xl shadow-black/35 ring-1 ring-white/25 sm:h-28 sm:w-28" />
+          <AnimatedScanlyLogo alt="Scanly scan app logo for scanning documents to PDF and making passport size photos online" className="mx-auto h-24 w-24 rounded-[1.6rem] shadow-2xl shadow-black/35 ring-1 ring-white/25 sm:h-28 sm:w-28" />
           <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.22em] text-cyan-200">Scanly · Document Scanner &amp; Passport Photo</p>
-          <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">Scan, prepare and share — <span className="bg-gradient-to-r from-cyan-200 via-sky-300 to-emerald-200 bg-clip-text text-transparent">beautifully simple.</span></h1>
+          <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">Scan, Prepare and Share — <span className="bg-gradient-to-r from-cyan-200 via-sky-300 to-emerald-200 bg-clip-text text-transparent">beautifully simple.</span></h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">Scanly is a document scanner app and passport photo maker in one browser workspace. Scan to PDF with a free PDF scanner, or create a passport size photo online and edit background of photo in minutes.</p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <button onClick={onOpenScanner} className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-extrabold text-slate-950 shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:bg-cyan-50"><ScanLine className="h-5 w-5" /> Start scanning <ArrowRight className="h-4 w-4" /></button>
@@ -36,22 +36,22 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
       </section>
 
       <section aria-label="Scanly tools" className="mt-8 grid gap-5 md:grid-cols-2">
-        <article className="group overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">
+        <article className="group relative overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">
           <ResilientImage src={ASSETS.docScanner3d} fallbackIcon={<FileText className="h-14 w-14" aria-hidden="true" />} fallbackLabel="Document Scanner" alt="Document scanner app scanning a paper document to PDF" className="h-56 w-full object-cover sm:h-64" />
           <div className="p-6 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-700"><FileText className="h-4 w-4" /> Scan to PDF</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">Document Scanner</h2>
             <p className="mt-3 leading-7 text-slate-600">Capture documents, receipts, notes and ID cards, then combine pages into a clean, shareable PDF.</p>
-            <button onClick={onOpenScanner} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-6 py-3.5 font-extrabold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700">Open document scanner <ArrowRight className="h-4 w-4" /></button>
+            <button type="button" onClick={onOpenScanner} aria-label="Open document scanner" className="absolute inset-0 rounded-[2rem] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/60" />
           </div>
         </article>
-        <article className="group overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">
-          <ResilientImage src={ASSETS.passportPhoto3d} fallbackIcon={<UserCheck className="h-14 w-14" aria-hidden="true" />} fallbackLabel="Passport Photo Maker" alt="Passport photo online maker preparing a passport size photo with a clean background" className="h-56 w-full object-cover sm:h-64" />
+        <article className="group relative overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">
+          <PassportSizeBanner /> 
           <div className="p-6 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-700"><UserCheck className="h-4 w-4" /> Passport photo online</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">Passport Photo Maker</h2>
             <p className="mt-3 leading-7 text-slate-600">Choose a country size, replace the backdrop and download a single photo or a print-ready sheet.</p>
-            <button onClick={onOpenPassport} className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-slate-950 px-6 py-3.5 font-extrabold text-white shadow-lg shadow-slate-950/20 transition hover:bg-slate-800">Create passport photo <ArrowRight className="h-4 w-4" /></button>
+            <button type="button" onClick={onOpenPassport} aria-label="Create passport photo" className="absolute inset-0 rounded-[2rem] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/60" />
           </div>
         </article>
       </section>
@@ -59,13 +59,13 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
       <section className="mt-12">
         <div className="text-center">
           <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-blue-700">How Scanly works</p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Three steps, start to finish</h2>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Three Steps, Start to Finish</h2>
         </div>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {STEPS.map((s) => (
-            <li key={s.num} className="rounded-[1.6rem] bg-white p-6 shadow-lg shadow-slate-200/70 ring-1 ring-slate-200/80">
-              <span className="text-sm font-extrabold tracking-[0.2em] text-blue-600">{s.num}</span>
-              <h3 className="mt-3 text-xl font-extrabold text-slate-950">{s.title}</h3>
+            <li key={s.num} className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-white to-slate-50 p-6 text-left shadow-xl shadow-slate-200/70 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl hover:shadow-sky-950/10">
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 via-blue-600 to-cyan-300" /><div className="flex items-center justify-between gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0b2a52] to-sky-600 text-white shadow-lg shadow-sky-900/25 ring-1 ring-white/20"><s.icon className="h-5 w-5" /></span><span className="text-sm font-black tracking-[0.24em] text-sky-600">{s.num}</span></div>
+              <h3 className="mt-5 text-xl font-extrabold text-slate-950">{s.title}</h3>
               <p className="mt-2 leading-7 text-slate-600">{s.body}</p>
             </li>
           ))}
@@ -75,7 +75,7 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
       <section className="mt-12 rounded-[2rem] bg-white p-6 shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 sm:p-10">
         <div className="max-w-2xl">
           <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-blue-700">Why Scanly</p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Professional tools, without the clutter</h2>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Professional Tools, Without the Clutter</h2>
         </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {WHY.map((w) => (
@@ -88,5 +88,44 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
         </div>
       </section>
     </main>
+  );
+}
+
+
+function PassportSilhouette({ className = '' }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={`relative block overflow-hidden bg-gradient-to-b from-sky-50 via-sky-100 to-sky-200 ${className}`}>
+      <span className="absolute left-1/2 top-[17%] block aspect-square h-[40%] -translate-x-1/2 rounded-full bg-gradient-to-br from-[#f4cfab] to-[#d99a68] shadow-[inset_-6px_-8px_12px_rgba(120,72,20,0.25)]" />
+      <span className="absolute left-1/2 top-[13%] block h-[23%] w-[48%] -translate-x-1/2 rounded-t-full bg-gradient-to-br from-[#33261a] to-[#0f172a]" />
+      <span className="absolute bottom-[-10%] left-1/2 block h-[46%] w-[84%] -translate-x-1/2 rounded-t-full bg-gradient-to-br from-[#16406f] via-[#0b2a52] to-[#071426] shadow-[inset_0_8px_14px_rgba(255,255,255,0.18)]" />
+      <span className="absolute bottom-0 left-1/2 block h-[30%] w-[24%] -translate-x-1/2 bg-gradient-to-b from-white to-sky-100 [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
+    </span>
+  );
+}
+
+function PassportSizeBanner() {
+  return (
+    <div role="img" aria-label="Passport photo online maker showing passport size photos in 35 by 45 millimetre, 2 by 2 inch USA, and A4 print sheet sizes with a clean background" className="relative flex h-56 items-center overflow-hidden bg-gradient-to-br from-[#071426] via-[#0b2a52] to-sky-700 px-4 py-6 sm:h-64 sm:px-6">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-sky-400/25 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-44 w-44 rounded-full bg-cyan-300/20 blur-3xl" />
+      <div className="relative flex w-full items-end justify-center gap-2.5 [perspective:900px] sm:gap-5">
+        <figure className="w-[5.25rem] shrink-0 rounded-xl bg-white p-1.5 pb-2 shadow-[0_20px_38px_rgba(0,0,0,0.45)] ring-1 ring-white/60 [transform:rotateY(11deg)_rotateZ(-4deg)] sm:w-28">
+          <PassportSilhouette className="aspect-[35/45] rounded-lg" />
+          <figcaption className="mt-1.5 whitespace-nowrap text-center text-[9px] font-extrabold tracking-wide text-slate-700 sm:text-[10px]">35 \u00d7 45 mm</figcaption>
+        </figure>
+        <figure className="z-10 w-24 shrink-0 rounded-2xl bg-white p-2 pb-2.5 shadow-[0_26px_48px_rgba(0,0,0,0.55)] ring-1 ring-white/70 sm:w-[8.5rem]">
+          <PassportSilhouette className="aspect-square rounded-xl" />
+          <figcaption className="mt-2 whitespace-nowrap text-center text-[9px] font-extrabold tracking-wide text-slate-700 sm:text-[11px]">2 \u00d7 2 in \u00b7 USA</figcaption>
+        </figure>
+        <figure className="w-[5.25rem] shrink-0 rounded-xl bg-white p-1.5 pb-2 shadow-[0_20px_38px_rgba(0,0,0,0.45)] ring-1 ring-white/60 [transform:rotateY(-11deg)_rotateZ(4deg)] sm:w-28">
+          <span className="grid grid-cols-3 gap-1 rounded-lg bg-slate-50 p-1 ring-1 ring-slate-200">
+            {Array.from({ length: 9 }).map((_, index) => (
+              <PassportSilhouette key={index} className="aspect-[35/45] rounded-[3px]" />
+            ))}
+          </span>
+          <figcaption className="mt-1.5 whitespace-nowrap text-center text-[9px] font-extrabold tracking-wide text-slate-700 sm:text-[10px]">A4 print sheet</figcaption>
+        </figure>
+      </div>
+    </div>
   );
 }
