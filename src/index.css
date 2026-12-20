@@ -111,3 +111,57 @@ input[type="range"].scanly-slider::-moz-range-thumb {
     scroll-behavior: auto;
   }
 }
+
+
+/* Seamless opening: the installed-app system splash (manifest
+   background_color + icon) and this in-app splash share the same white
+   background and centered logo, so the logo is present at full opacity
+   from the first frame and only the blue scanning line moves. */
+.scanly-splash-logo {
+  animation: none;
+}
+.scanly-splash-text {
+  animation: scanly-splash-text-in 0.55s ease-out 0.3s both;
+}
+@keyframes scanly-splash-text-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Gentle repeating scanning line for in-app Scanly logo placements. */
+.scanly-logo-scan-line {
+  animation: scanly-logo-scan 3.6s ease-in-out infinite;
+}
+@keyframes scanly-logo-scan {
+  0% {
+    top: 5%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  42% {
+    top: 90%;
+    opacity: 1;
+  }
+  54%,
+  100% {
+    top: 90%;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanly-logo-scan-line,
+  .scanly-scan-line {
+    display: none;
+  }
+  .scanly-splash-text {
+    animation: none;
+  }
+}
