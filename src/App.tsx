@@ -25,7 +25,7 @@ function viewFromPath(path: string): AppView {
 function setMeta(selector: string, attr: string, value: string) { document.querySelector(selector)?.setAttribute(attr, value); }
 
 export default function App() {
-  const [view, setView] = useState<AppView>(() => viewFromPath(window.location.pathname)); const [showSplash, setShowSplash] = useState(true); useEffect(() => { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setShowSplash(false); return; } const t = window.setTimeout(() => setShowSplash(false), 1500); return () => window.clearTimeout(t); }, []);
+  const [view, setView] = useState<AppView>(() => viewFromPath(window.location.pathname)); const [showSplash, setShowSplash] = useState(true); useEffect(() => { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setShowSplash(false); return; } const t = window.setTimeout(() => setShowSplash(false), 1150); return () => window.clearTimeout(t); }, []);
   const navigate = useCallback((next: AppView) => {
     setView(next);
     const path = ROUTES[next].path;
@@ -54,7 +54,7 @@ export default function App() {
     { view: 'passport' as AppView, label: 'Passport', Icon: UserCheck },
   ];
   return (
-    <div className="min-h-screen bg-[#eef4fa] font-sans text-slate-900 antialiased">{showSplash && (<div aria-hidden="true" className="scanly-splash pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-white"><AnimatedScanlyLogo src="/scanly-logo.jpg" alt="Scanly" lineClassName="scanly-scan-line" className="scanly-splash-logo h-44 w-44 rounded-[2rem] sm:h-48 sm:w-48" /><div className="scanly-splash-text absolute inset-x-0 top-[calc(50%+6.5rem)] px-6 text-center sm:top-[calc(50%+7rem)]"><p className="text-3xl font-extrabold tracking-tight text-slate-950">Scanly</p><p className="mt-2 text-sm font-semibold text-slate-600">Document Scanner &amp; Passport Photo</p></div></div>)}
+    <div className="min-h-screen bg-[#eef4fa] font-sans text-slate-900 antialiased">{showSplash && (<div aria-hidden="true" className="scanly-splash pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-white"><AnimatedScanlyLogo src="/scanly-logo.jpg" alt="Scanly" lineClassName="scanly-scan-line" className="scanly-splash-logo h-44 w-44 rounded-[2rem] sm:h-48 sm:w-48" /> </div>)}
       <div className="pb-28">
         {view === 'home' && <HomePage onOpenScanner={() => navigate('scanner')} onOpenPassport={() => navigate('passport')} />}
         {view === 'scanner' && <DocumentScannerTool onBackHome={() => navigate('home')} />}
