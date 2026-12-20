@@ -4,7 +4,7 @@ import { HomePage } from './components/HomePage';
 import { DocumentScannerTool } from './components/DocumentScannerTool';
 import { PassportPhotoTool } from './components/PassportPhotoTool';
 import { LegalPage } from './components/LegalPage';
-import { SiteFooter } from './components/SiteFooter';
+import { SiteFooter } from './components/SiteFooter'; import { AnimatedScanlyLogo } from './components/AnimatedScanlyLogo';
 
 type AppView = 'home' | 'scanner' | 'passport' | 'privacy' | 'terms';
 const SITE = 'https://scanly-personal-28ca.vercel.app';
@@ -54,7 +54,7 @@ export default function App() {
     { view: 'passport' as AppView, label: 'Passport', Icon: UserCheck },
   ];
   return (
-    <div className="min-h-screen bg-[#eef4fa] font-sans text-slate-900 antialiased">{showSplash && (<div aria-hidden="true" className="scanly-splash pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-white"><AnimatedScanlyLogo src="/scanly-logo.jpg" alt="Scanly" lineClassName="scanly-scan-line" className="scanly-splash-logo h-44 w-44 rounded-[2rem] sm:h-48 sm:w-48" /> </div>)}
+    <div className="min-h-screen bg-[#eef4fa] font-sans text-slate-900 antialiased">{false && (<div aria-hidden="true" className="scanly-splash pointer-events-none fixed inset-0 z-[100] flex items-center justify-center bg-white"><AnimatedScanlyLogo src="/scanly-logo.jpg" alt="Scanly" lineClassName="scanly-scan-line" className="scanly-splash-logo h-44 w-44 rounded-[2rem] sm:h-48 sm:w-48" /> </div>)}
       <div className="pb-28">
         {view === 'home' && <HomePage onOpenScanner={() => navigate('scanner')} onOpenPassport={() => navigate('passport')} />}
         {view === 'scanner' && <DocumentScannerTool onBackHome={() => navigate('home')} />}
