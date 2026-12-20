@@ -262,3 +262,10 @@ input[type="range"].scanly-slider::-moz-range-thumb {
     animation: none;
   }
 }
+
+
+/* Branded upload buttons trigger the file picker; the native
+   Choose File control itself stays hidden. */
+input[type="file"] {
+  display: none !important;
+}
