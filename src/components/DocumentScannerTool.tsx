@@ -35,7 +35,7 @@ import {
   isSupportedImageFile,
   loadOrientedImage,
   sanitizeFileName,
-} from '../utils/fileHelpers';
+} from '../utils/fileHelpers'; import { saveDocument } from '../utils/savedDocuments';
 
 interface DocumentScannerToolProps {
   onBackHome: () => void;
@@ -57,7 +57,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [fileName, setFileName] = useState('Scanly-Document');
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null); const savedDocIdRef = useRef<string | undefined>(undefined); const savedCreatedRef = useRef<number | undefined>(undefined); const savedSignatureRef = useRef('');
 
   const activePage = pages.find((p) => p.id === activePageId) ?? pages[0] ?? null;
   const [draftCorners, setDraftCorners] = useState<QuadCorners | null>(null);
@@ -77,7 +77,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
     }, 2600);
   }, []);
 
-  const addCanvasAsPage = useCallback(
+  useEffect(() => { if (!pages.length) { savedDocIdRef.current = undefined; savedCreatedRef.current = undefined; savedSignatureRef.current = ''; return; } const signature = fileName + '|' + pages.map((p) => p.id + ':' + p.processedDataUrl.length + ':' + p.processedDataUrl.slice(-32)).join('|'); if (signature === savedSignatureRef.current) return; const timer = setTimeout(() => { savedSignatureRef.current = signature; saveDocument({ id: savedDocIdRef.current, createdAt: savedCreatedRef.current, name: fileName || 'Scanly-Document', pages: pages.map((p) => p.processedDataUrl), source: 'scan' }).then((doc) => { savedDocIdRef.current = doc.id; savedCreatedRef.current = doc.createdAt; }).catch((err) => { setErrorMsg(err instanceof Error ? err.message : 'This scan could not be saved inside Scanly. Please download the PDF so you keep a copy.'); }); }, 1200); return () => clearTimeout(timer); }, [pages, fileName]); const addCanvasAsPage = useCallback(
     async (canvas: HTMLCanvasElement) => { setCameraOpen(false); setActiveTab('crop');
       setIsProcessing(true);
       setErrorMsg(null);
