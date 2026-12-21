@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ArrowLeft, Camera, CheckCircle2, ChevronDown, ChevronUp, Download, FileText, FolderOpen, ImagePlus, Loader2, Play, RotateCw, Trash2, X } from 'lucide-react';
-import { downloadBlob, loadOrientedImage, sanitizeFileName } from '../utils/fileHelpers';
+import { downloadBlob, isSupportedImageFile, loadOrientedImage, sanitizeFileName } from '../utils/fileHelpers';
 import { buildPdfBlob, saveDocument } from '../utils/savedDocuments';
 
 interface PdfPage { id: string; src: string; label: string; }
@@ -65,8 +65,8 @@ export default function PdfMakerTool({ onBack, onOpenSaved }: Props) {
     try {
       const added: PdfPage[] = [];
       for (const file of Array.from(files)) {
-        if (!file.type.startsWith('image/')) continue;
-        const canvas = await loadOrientedImage(file);
+        if (!isSupportedImageFile(file)) continue;
+        const loaded = await loadOrientedImage(file, null); const canvas = loaded.canvas;
         added.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, src: canvasToPage(canvas), label: file.name });
       }
       if (!added.length) throw new Error('Choose image files to turn into a PDF.');
