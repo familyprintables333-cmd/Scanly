@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Download, Eye, FileText, FolderOpen, Loader2, Pencil, ScanLine, ShieldCheck, Trash2, X } from 'lucide-react';
-import { dataUrlToBlob, downloadBlob, sanitizeFileName } from '../utils/fileHelpers';
+import { downloadBlob, sanitizeFileName } from '../utils/fileHelpers'; function dataUrlToBlob(dataUrl: string): Blob { const [header, base64] = dataUrl.split(','); const mime = header.match(/:(.*?);/)?.[1] || 'image/jpeg'; const binary = atob(base64 || ''); const bytes = new Uint8Array(binary.length); for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i); return new Blob([bytes], { type: mime }); }
 import { buildPdfBlob, deleteDocument, listDocuments, renameDocument, type SavedDocument } from '../utils/savedDocuments';
 
 interface Props {
