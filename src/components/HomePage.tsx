@@ -1,22 +1,22 @@
-import { ArrowRight, CheckCircle2, FileText, ScanLine, ShieldCheck, Smartphone, UserCheck, Zap, Download, SlidersHorizontal, Upload } from 'lucide-react';
+import { ArrowRight, CheckCircle2, FileText, ScanLine, ShieldCheck, Smartphone, UserCheck, Zap, FolderOpen, FilePlus2, Download, SlidersHorizontal, Upload } from 'lucide-react';
  
  import { AnimatedScanlyLogo } from './AnimatedScanlyLogo'; import { ASSETS } from '../constants/assets'; import { ResilientImage } from './ResilientImage';
 
-interface HomePageProps { onOpenScanner: () => void; onOpenPassport: () => void; }
+interface HomePageProps { onOpenScanner: () => void; onOpenPassport: () => void; onOpenPdfMaker?: () => void; onOpenSaved?: () => void; }
 
 const WHY = [
   { icon: Zap, title: 'Guided, Not Complicated', body: 'Each tool follows a clear sequence, so you always know the next step.' },
-  { icon: ShieldCheck, title: 'Private by Design', body: 'Documents and portraits are handled in your browser on your device.' },
+  { icon: ShieldCheck, title: 'Private by Design', body: 'Scans and PDFs in My Documents stay on this device, not on a server.' },
   { icon: Smartphone, title: 'Made for Mobile First', body: 'Use this scan app comfortably on phones, tablets and desktop, with large touch targets and a focused layout.' },
-  { icon: CheckCircle2, title: 'Ready to Use', body: 'Export polished PDF and JPG files for printing, email and online submission.' },
+  { icon: CheckCircle2, title: 'Ready to Use', body: 'Download one PDF containing every page, or save a JPG for printing, email and online submission.' },
 ];
 const STEPS = [
-  { num: '01', icon: Upload, title: 'Add Your File', body: 'Upload a document or portrait, or capture one with your camera.' },
-  { num: '02', icon: SlidersHorizontal, title: 'Refine Every Detail', body: 'Straighten pages and sharpen clarity, or set the exact photo size and a clean backdrop.' },
-  { num: '03', icon: Download, title: 'Save and Share', body: 'Download a polished PDF or JPG, ready to print, email, or submit online.' },
+  { num: '01', icon: Upload, title: 'Add Your File', body: 'Upload a document, several images for a PDF, or a portrait, or use your camera.' },
+  { num: '02', icon: SlidersHorizontal, title: 'Refine Every Detail', body: 'Straighten scanned pages, arrange images in order, or edit background of photo and set its size.' },
+  { num: '03', icon: Download, title: 'Save and Share', body: 'Download the finished PDF or JPG, and find scans and PDFs later in My Documents on this device.' },
 ];
 
-export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
+export function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpenScanner, onOpenSaved = onOpenScanner }: HomePageProps) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#071426] via-[#0b2a52] to-[#0e4d7a] px-6 py-10 text-center shadow-2xl shadow-sky-950/25 ring-1 ring-white/10 sm:px-10 sm:py-14">
@@ -25,17 +25,17 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/80 to-transparent" />
         <div className="relative">
           <AnimatedScanlyLogo alt="Scanly scan app logo for scanning documents to PDF and making passport size photos online" className="mx-auto h-24 w-24 rounded-[1.6rem] shadow-2xl shadow-black/35 ring-1 ring-white/25 sm:h-28 sm:w-28" />
-          <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.22em] text-cyan-200">Scanly · Scan App &amp; Passport Photo Online</p>
+          <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.22em] text-cyan-200">Scanly · Scan App, PDF Maker &amp; Passport Photo Online</p>
           <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">Scan, Prepare and Share — <span className="bg-gradient-to-r from-cyan-200 via-sky-300 to-emerald-200 bg-clip-text text-transparent">with a polished finish.</span></h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">Turn paper pages into tidy PDFs, or make a passport size photo and edit background of photo in minutes — all in one browser workspace.</p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">Use this scan app to scan to PDF, combine images to PDF with the PDF maker, or make a passport size photo and edit background of photo in minutes — all in one browser workspace.</p>
+          <div className="mt-8 flex flex-col flex-wrap justify-center gap-3 sm:flex-row">
             <button onClick={onOpenScanner} className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-extrabold text-slate-950 shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:bg-cyan-50"><ScanLine className="h-5 w-5" /> Start scanning <ArrowRight className="h-4 w-4" /></button>
-            <button onClick={onOpenPassport} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 py-3.5 font-extrabold text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/15"><UserCheck className="h-5 w-5" /> Make a passport photo</button>
+            <button onClick={onOpenPassport} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 py-3.5 font-extrabold text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/15"><UserCheck className="h-5 w-5" /> Make a passport photo</button>             <button onClick={onOpenPdfMaker} className="inline-flex items-center justify-center gap-2 rounded-full bg-violet-700 px-6 py-3.5 font-semibold text-white shadow-lg shadow-violet-700/25 transition hover:bg-violet-800"><FilePlus2 className="h-5 w-5" /> Make a PDF</button>             <button onClick={onOpenSaved} className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 font-semibold text-slate-800 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50"><FolderOpen className="h-5 w-5" /> My Documents</button>
           </div>
         </div>
       </section>
 
-      <section aria-label="Scanly tools" className="mt-8 grid gap-5 md:grid-cols-2">
+      <section aria-label="Scanly tools" className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         <article className="group relative overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">
           <DocumentScannerBanner />
           <div className="p-6 sm:p-8">
@@ -46,7 +46,7 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
           </div>
         </article>
         <article className="group relative overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">
-          <PassportSizeBanner /> 
+          <PdfMakerBanner />             <div className="p-6 sm:p-8">               <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-violet-700"><FilePlus2 className="h-4 w-4" /> Images to PDF</p>               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">PDF Maker</h2>               <p className="mt-3 leading-7 text-slate-600">Add several images, arrange every page in order, and download one PDF. A copy stays in My Documents on this device.</p>               <button type="button" onClick={onOpenPdfMaker} aria-label="Open PDF maker" className="absolute inset-0 rounded-[2rem] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-500/60" />             </div>           </article>            <article className="group relative overflow-hidden rounded-[2rem] bg-white shadow-xl shadow-slate-200/80 ring-1 ring-slate-200/80 transition hover:-translate-y-1 hover:shadow-2xl">             <PassportSizeBanner /> 
           <div className="p-6 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-700"><UserCheck className="h-4 w-4" /> Passport photo online</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">Passport Photo Maker</h2>
@@ -58,7 +58,7 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
 
       <section className="mt-12">
         <div className="text-center">
-          <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-blue-700">How Scanly works</p>
+          </div></section><section className="mt-8"><button type="button" onClick={onOpenSaved} className="flex w-full items-center gap-4 rounded-[2rem] bg-gradient-to-r from-slate-900 to-emerald-900 p-6 text-left text-white shadow-xl transition hover:-translate-y-0.5 sm:p-8"><span className="shrink-0 rounded-2xl bg-white/15 p-3"><FolderOpen className="h-7 w-7" /></span><span className="min-w-0 flex-1"><span className="block text-xl font-extrabold">My Documents</span><span className="mt-1 block text-sm leading-6 text-slate-200">Your scans and PDFs stay inside Scanly on this device, ready to open or download later. No sign-up needed.</span></span><ArrowRight className="h-6 w-6 shrink-0" /></button></section><section className="mt-12"><div className="text-center"><p className="text-xs font-extrabold uppercase tracking-[0.22em] text-blue-700">How Scanly works</p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Three Steps, Start to Finish</h2>
         </div>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
@@ -92,7 +92,7 @@ export function HomePage({ onOpenScanner, onOpenPassport }: HomePageProps) {
 }
 
 
-function PassportSizeBanner() { return (<div className="relative h-56 overflow-hidden bg-[#dbeafe] sm:h-64"><ResilientImage src={ASSETS.passportPhoto3d} fallbackIcon={<UserCheck className="h-14 w-14" aria-hidden="true" />} fallbackLabel="Passport Photo Maker" alt="Passport photo online maker showing 3D passport size photo prints in 35 by 45 millimetre, 2 by 2 inch USA and A4 print sheet sizes" className="scanly-kenburns absolute inset-0 h-full w-full object-cover" /><div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071426]/70 via-transparent to-sky-900/10" /> <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-center gap-2 sm:inset-x-5 sm:bottom-4 sm:gap-2.5"><span className="scanly-float rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black tracking-wide text-slate-800 shadow-lg shadow-black/25 ring-1 ring-white sm:text-xs">35 × 45 mm</span><span className="scanly-float-delay rounded-full bg-sky-600 px-3 py-1.5 text-[10px] font-black tracking-wide text-white shadow-lg shadow-black/25 ring-1 ring-white/40 sm:text-xs">2 × 2 in · USA</span><span className="scanly-float-slow rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black tracking-wide text-slate-800 shadow-lg shadow-black/25 ring-1 ring-white sm:text-xs">A4 print sheet</span></div></div>); } function DocumentScannerBanner() {
+function PassportSizeBanner() { return (<div className="relative h-56 overflow-hidden bg-[#dbeafe] sm:h-64"><ResilientImage src={ASSETS.passportPhoto3d} fallbackIcon={<UserCheck className="h-14 w-14" aria-hidden="true" />} fallbackLabel="Passport Photo Maker" alt="Passport photo online maker showing 3D passport size photo prints in 35 by 45 millimetre, 2 by 2 inch USA and A4 print sheet sizes" className="scanly-kenburns absolute inset-0 h-full w-full object-cover" /><div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071426]/70 via-transparent to-sky-900/10" /> <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-center gap-2 sm:inset-x-5 sm:bottom-4 sm:gap-2.5"><span className="scanly-float rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black tracking-wide text-slate-800 shadow-lg shadow-black/25 ring-1 ring-white sm:text-xs">35 × 45 mm</span><span className="scanly-float-delay rounded-full bg-sky-600 px-3 py-1.5 text-[10px] font-black tracking-wide text-white shadow-lg shadow-black/25 ring-1 ring-white/40 sm:text-xs">2 × 2 in · USA</span><span className="scanly-float-slow rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black tracking-wide text-slate-800 shadow-lg shadow-black/25 ring-1 ring-white sm:text-xs">A4 print sheet</span></div></div>); } function PdfMakerBanner() { return (<div className="relative h-56 overflow-hidden bg-gradient-to-br from-violet-700 via-indigo-700 to-slate-900" aria-hidden="true"><div className="absolute left-8 top-10 h-36 w-28 rotate-[-6deg] rounded-2xl bg-white/85 shadow-2xl"><div className="mx-4 mt-5 h-2 rounded bg-slate-300" /><div className="mx-4 mt-3 h-2 rounded bg-slate-200" /><div className="mx-4 mt-3 h-2 w-2/3 rounded bg-slate-200" /></div><div className="absolute left-28 top-7 h-40 w-32 rotate-[5deg] rounded-2xl bg-white shadow-2xl"><div className="flex h-full flex-col items-center justify-center gap-2 text-violet-700"><FilePlus2 className="h-12 w-12" /><span className="text-xs font-black tracking-[0.2em]">PDF</span></div></div><div className="absolute bottom-6 right-6 rounded-full bg-white/15 px-4 py-2 text-xs font-bold text-white ring-1 ring-white/25">Every page, one file</div></div>); } function DocumentScannerBanner() {
   return (
     <div role="img" aria-label="Document scanner app scanning a paper document to PDF with a blue scanning line" className="relative flex h-56 items-center justify-center overflow-hidden bg-gradient-to-br from-[#071426] via-[#0b2a52] to-sky-700 px-4 py-6 sm:h-64 sm:px-6">
       <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-16 h-44 w-44 rounded-full bg-sky-400/25 blur-3xl" />
