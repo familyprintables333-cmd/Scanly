@@ -163,7 +163,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved }: Props) {
               <Camera className="h-7 w-7" /> Take a photo
             </button>
           </div>
-          <input ref={uploadRef} type="file" accept="image/*" multiple aria-label="Add images for PDF" className="sr-only" onChange={(event) => { void addFiles(event.target.files); event.target.value = ''; }} />
+          <input ref={uploadRef} type="file" accept="image/*" multiple aria-label="Add images for PDF" className="mt-4 block w-full rounded-2xl bg-slate-50 p-3 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 file:mr-3 file:rounded-full file:border-0 file:bg-violet-700 file:px-4 file:py-2 file:font-bold file:text-white" onChange={(event) => { void addFiles(event.target.files); event.target.value = ''; }} />
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" aria-label="Take a photo for PDF" className="sr-only" onChange={(event) => { void addFiles(event.target.files); event.target.value = ''; }} />
           {busy && <p className="mt-4 flex items-center gap-2 text-sm font-medium text-slate-600"><Loader2 className="h-4 w-4 animate-spin" /> Working on your pages…</p>}
         </section>
