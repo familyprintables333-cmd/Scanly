@@ -50,8 +50,8 @@ export function GuideContent({ view }: { view: string }) {
         <h3 className="mt-7 text-lg font-bold text-slate-900">{guide.stepsTitle}</h3>
         <ol className={theme.steps}>
           {guide.steps.map((step, i) => (
-            <li key={step} className={'flex gap-3 rounded-2xl p-4 ' + theme.step + ' text-[14px] leading-6 text-slate-700">
-              <span className={'flex h-7 w-7 shrink-0 items-center justify-center ' + theme.num + ' text-[13px] font-bold text-white">{i + 1}</span>
+            <li key={step} className={'flex gap-3 rounded-2xl p-4 ' + theme.step + ' text-[14px] leading-6 text-slate-700'}>
+              <span className={'flex h-7 w-7 shrink-0 items-center justify-center ' + theme.num + ' text-[13px] font-bold text-white'}>{i + 1}</span>
               <span>{step}</span>
             </li>
           ))}
