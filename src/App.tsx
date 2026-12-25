@@ -3,9 +3,9 @@ import { BookOpen, FileImage, FilePlus2, FileScan, FolderOpen, Home, Image, Menu
 import HomePage from './components/HomePage';
 import { DocumentScannerTool } from './components/DocumentScannerTool';
 import PdfMakerTool from './components/PdfMakerTool';
-import PassportPhotoTool from './components/PassportPhotoTool';
+import { PassportPhotoTool } from './components/PassportPhotoTool';
 import SavedDocumentsTool from './components/SavedDocumentsTool';
-import LegalPage from './components/LegalPage';
+import { LegalPage } from './components/LegalPage';
 import { SiteFooter } from './components/SiteFooter';
 import { ScanlyGuidePage } from './components/GuideContent';
 import { AnimatedScanlyLogo } from './components/AnimatedScanlyLogo';
@@ -36,7 +36,7 @@ function viewFromPath(path: string): AppView {
   if (path.startsWith('/passport-photo')) return 'passport';
   if (path.startsWith('/qr-code-scanner')) return 'qr';
   if (path.startsWith('/barcode-scanner')) return 'barcode';
-  if (path.startsWith('/saved')) return 'saved';
+  if (path.startsWith('/saved') || path.startsWith('/my-documents')) return 'saved';
   if (path.startsWith('/scanly-guide')) return 'guide';
   if (path.startsWith('/privacy')) return 'privacy';
   if (path.startsWith('/terms')) return 'terms';
