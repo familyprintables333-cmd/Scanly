@@ -16,7 +16,7 @@ const STEPS = [
   { num: '03', icon: Download, title: 'Download it', body: 'Save the finished PDF or JPG. Your recent files stay under Saved, at the bottom of the screen.' },
 ];
 
-export default function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpenScanner, onOpenSaved, onOpenQr = onOpenScanner, onOpenBarcode = onOpenScanner, onOpenImageScanner = onOpenScanner, onOpenOnlineScanner = onOpenScanner, onOpenScanToPdf = onOpenPdfMaker: _onOpenSaved = onOpenScanner }: HomePageProps) {
+export default function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpenScanner, onOpenSaved, onOpenQr = onOpenScanner, onOpenBarcode = onOpenScanner, onOpenImageScanner = onOpenScanner, onOpenOnlineScanner = onOpenScanner, onOpenScanToPdf = onOpenPdfMaker }: HomePageProps) {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
       <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#071426] via-[#0b2a52] to-[#0e4d7a] px-6 py-10 text-center shadow-2xl shadow-sky-950/25 ring-1 ring-white/10 sm:px-10 sm:py-14">
