@@ -96,7 +96,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved }: Props) {
       const count = Number(localStorage.getItem(DOWNLOAD_KEY) || '0');
       localStorage.setItem(DOWNLOAD_KEY, String(count + 1));
     } catch { /* download still works if storage is unavailable */ }
-    setMessage(`${name} is ready. A copy is also in My Documents on this device.`);
+    setMessage(`${name} is ready. It is ready to send, upload or print.`);
   };
 
   const createPdf = async () => {
