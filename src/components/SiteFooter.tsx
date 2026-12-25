@@ -1,7 +1,11 @@
 import { ASSETS } from '../constants/assets';
+import { GuideContent } from './GuideContent';
 interface SiteFooterProps { onOpenPrivacy: () => void; onOpenTerms: () => void; onOpenHome: () => void; }
 export function SiteFooter({ onOpenPrivacy, onOpenTerms, onOpenHome }: SiteFooterProps) {
-  return (
+  const path = typeof window === 'undefined' ? '/' : window.location.pathname;
+  const view = path.includes('passport') ? 'passport' : path.includes('pdf') ? 'pdf' : path.includes('saved') || path.includes('documents') ? 'saved' : path.includes('scan') ? 'scanner' : path === '/' ? 'home' : '';
+  return (<>
+    <GuideContent view={view} />
     <footer className="border-t border-slate-800 bg-[#071426] pb-mobile-nav-clear">
       <div className="mx-auto flex w-full max-w-5xl flex-col items-center px-5 py-6 text-center sm:px-8">
         <button type="button" onClick={onOpenHome} aria-label="Zeenix Technologies home" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
@@ -16,5 +20,5 @@ export function SiteFooter({ onOpenPrivacy, onOpenTerms, onOpenHome }: SiteFoote
         </nav>
       </div>
     </footer>
-  );
+  </>);
 }
