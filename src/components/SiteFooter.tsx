@@ -1,4 +1,4 @@
-import { Instagram } from 'lucide-react';
+import { Instagram, Facebook, Youtube } from 'lucide-react';
 import { ASSETS } from '../constants/assets';
 import { GuideContent } from './GuideContent';
 interface SiteFooterProps { onOpenHome: () => void; onOpenPrivacy: () => void; onOpenTerms: () => void; }
@@ -39,8 +39,8 @@ export function SiteFooter({ onOpenHome, onOpenPrivacy, onOpenTerms }: SiteFoote
         </nav>
         <div>
           <h2 className="text-[12px] font-bold uppercase tracking-[0.16em] text-slate-900">Follow Us</h2>
-          <a href="https://www.instagram.com/zeenix_technologies/" target="_blank" rel="noreferrer" aria-label="Zeenix Technologies on Instagram" className="mt-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 via-pink-600 to-violet-600 text-white shadow-sm transition hover:opacity-90"><Instagram className="h-5 w-5" /></a>
-          <p className="mt-3 text-[13px] font-medium text-slate-600">Instagram</p>
+          <div className="mt-4 flex items-center gap-3"><a href="https://www.instagram.com/zeenix_technologies/" target="_blank" rel="noreferrer" aria-label="Zeenix Technologies on Instagram" className="inline-flex"><span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] text-white shadow-sm"><Instagram className="h-5 w-5" /></span></a><span role="img" aria-label="Facebook" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1877F2] text-white shadow-sm"><Facebook className="h-5 w-5" /></span><span role="img" aria-label="YouTube" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF0000] text-white shadow-sm"><Youtube className="h-5 w-5" /></span><span role="img" aria-label="Twitter / X" className="flex h-11 w-11 items-center justify-center rounded-full bg-black text-white shadow-sm"><svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.2l7.3-8.3L1.6 2H8l4.4 5.9L18.9 2zm-1.1 18h1.7L7.1 3.9H5.3L17.8 20z" /></svg></span></div>
+
         </div>
       </div>
       <div className="mx-auto mt-10 w-full max-w-5xl border-t border-slate-100 pt-5 text-center">
