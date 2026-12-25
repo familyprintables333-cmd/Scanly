@@ -11,41 +11,42 @@ const GUIDE_LINKS = [
 ];
 export function SiteFooter({ onOpenHome, onOpenPrivacy, onOpenTerms }: SiteFooterProps) {
   const path = typeof window === 'undefined' ? '/' : window.location.pathname;
-  const view = path.includes('passport') ? 'passport' : path.includes('pdf') ? 'pdf' : path.includes('saved') ? 'saved' : path.includes('document-scanner') ? 'scanner' : 'home';
-  const isGuidePage = path.includes('scanly-guide');
-  const isLegalPage = path.includes('privacy') || path.includes('terms');
+  const view = path.includes('passport') ? 'passport' : path.includes('pdf') ? 'pdf' : path.includes('saved') || path.includes('my-documents') ? 'saved' : path.includes('scanner') ? 'scanner' : 'home';
+  const hideGuide = path.includes('scanly-guide') || path.includes('privacy') || path.includes('terms') || path.includes('qr-code') || path.includes('barcode');
   return (<>
-    {!isGuidePage && !isLegalPage && <GuideContent view={view} />}
-    <footer className="border-t border-slate-200 bg-white px-4 pb-10 pt-9">
-      <div className="mx-auto grid w-full max-w-4xl gap-8 sm:grid-cols-3">
+    {!hideGuide && <GuideContent view={view} />}
+    <footer className="border-t border-slate-200 bg-white px-5 pb-8 pt-12">
+      <div className="mx-auto grid w-full max-w-5xl gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_0.7fr_0.7fr]">
         <div>
-          <button type="button" onClick={onOpenHome} aria-label="Scanly home" className="rounded-full py-1">
-            <img src={ASSETS.zeenixLogo} alt="Zeenix" className="h-7 w-auto object-contain opacity-90" />
+          <button type="button" onClick={onOpenHome} aria-label="Scanly home" className="inline-flex items-center gap-3 text-left">
+            <img src={ASSETS.zeenixLogo} alt="Zeenix Technologies" className="h-10 w-auto object-contain" />
+            <span className="text-[17px] font-extrabold tracking-tight text-slate-900">Zeenix Technologies</span>
           </button>
-          <p className="mt-3 text-[13px] font-semibold text-slate-700">Scanly by Zeenix</p>
-          <p className="mt-1 max-w-xs text-[12px] leading-5 text-slate-500">Clean scans, tidy PDFs and passport photos, ready to send and print.</p>
+          <p className="mt-4 max-w-sm text-[13px] leading-6 text-slate-600">Zeenix Technologies builds simple, polished digital tools for everyday work. Scanly brings document scanning, tidy PDFs, passport photos and code scanning together in one calm place, with clear steps and print-ready results.</p>
         </div>
         <nav aria-label="Scanly Guide">
-          <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-slate-900">Scanly Guide</h2>
-          <ul className="mt-3 space-y-2.5 text-[13px] font-medium text-slate-600">
-            {GUIDE_LINKS.map((link) => (
-              <li key={link.href}><a href={link.href} className="transition hover:text-emerald-700">{link.label}</a></li>
-            ))}
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.16em] text-slate-900">Scanly Guide</h2>
+          <ul className="mt-4 space-y-3 text-[14px] font-medium text-slate-600">
+            {GUIDE_LINKS.map((link) => (<li key={link.href}><a href={link.href} className="transition hover:text-emerald-700">{link.label}</a></li>))}
           </ul>
         </nav>
-        <div>
-          <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-slate-900">Support</h2>
-          <ul className="mt-3 space-y-2.5 text-[13px] font-medium text-slate-600">
+        <nav aria-label="Support">
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.16em] text-slate-900">Support</h2>
+          <ul className="mt-4 space-y-3 text-[14px] font-medium text-slate-600">
             <li><button type="button" onClick={onOpenPrivacy} className="transition hover:text-emerald-700">Privacy</button></li>
             <li><button type="button" onClick={onOpenTerms} className="transition hover:text-emerald-700">Terms</button></li>
           </ul>
-          <h2 className="mt-6 text-[12px] font-bold uppercase tracking-[0.14em] text-slate-900">Follow Us</h2>
-          <a href="https://www.instagram.com/zeenix_technologies/" target="_blank" rel="noreferrer" aria-label="Zeenix Technologies on Instagram" className="mt-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 via-pink-600 to-violet-600 text-white shadow-sm transition hover:opacity-90">
-            <Instagram className="h-5 w-5" />
-          </a>
+        </nav>
+        <div>
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.16em] text-slate-900">Follow Us</h2>
+          <a href="https://www.instagram.com/zeenix_technologies/" target="_blank" rel="noreferrer" aria-label="Zeenix Technologies on Instagram" className="mt-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 via-pink-600 to-violet-600 text-white shadow-sm transition hover:opacity-90"><Instagram className="h-5 w-5" /></a>
+          <p className="mt-3 text-[13px] font-medium text-slate-600">Instagram</p>
         </div>
       </div>
-      <div className="mx-auto mt-8 w-full max-w-4xl border-t border-slate-100 pt-4 text-center text-[11px] text-slate-400">Scanly by Zeenix Technologies</div>
+      <div className="mx-auto mt-10 w-full max-w-5xl border-t border-slate-100 pt-5 text-center">
+        <p className="text-[12px] font-semibold text-slate-600">© 2026 Zeenix Technologies — Innovating Beyond Limits</p>
+        <p className="mt-1 text-[11px] text-slate-400">Available worldwide.</p>
+      </div>
     </footer>
   </>);
 }
