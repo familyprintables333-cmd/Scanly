@@ -136,7 +136,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved, title = 'PDF Maker',
   return (
     <div className="min-h-screen bg-slate-50">
       <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-5 sm:px-6">
-        <button type="button" onClick={onBack} className="mb-5 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200">
+        <button type="button" onClick={onBack} className="hidden bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
         <div className="overflow-hidden rounded-[2rem] bg-[#06394a] text-white shadow-xl ring-1 ring-teal-900/20"><PdfMakerBanner3D className="block aspect-[40/21] w-full" />
