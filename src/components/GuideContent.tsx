@@ -39,30 +39,30 @@ const GUIDES: Record<string, Guide> = {
 };
 
 export function GuideContent({ view }: { view: string }) {
-  const guide = GUIDES[view];
+  const guide = GUIDES[view]; const THEMES: Record<string, any> = { home:{wrap:'border-cyan-100 bg-gradient-to-b from-cyan-50 to-white',eyebrow:'text-cyan-700',steps:'mt-3 grid gap-3 sm:grid-cols-2',step:'bg-white ring-1 ring-cyan-100',num:'rounded-full bg-cyan-600',tips:'mt-3 grid gap-2 sm:grid-cols-2',faq:'Questions about Scanly'}, scanner:{wrap:'border-blue-200 bg-blue-50/70',eyebrow:'text-blue-700',steps:'mt-3 grid gap-2',step:'rounded-l-none border-l-4 border-blue-600 bg-white',num:'rounded-lg bg-blue-700',tips:'mt-3 grid gap-2',faq:'Scanning questions'}, pdf:{wrap:'border-rose-200 bg-gradient-to-b from-rose-50 to-white',eyebrow:'text-rose-700',steps:'mt-3 grid gap-3 sm:grid-cols-2',step:'bg-rose-50 ring-1 ring-rose-100',num:'rounded-full bg-rose-600',tips:'mt-3 grid gap-3 sm:grid-cols-2',faq:'PDF questions'}, passport:{wrap:'border-emerald-200 bg-emerald-50/60',eyebrow:'text-emerald-700',steps:'mt-3 grid gap-3 sm:grid-cols-3',step:'bg-white shadow-sm ring-1 ring-emerald-100',num:'rounded-full bg-emerald-600',tips:'mt-3 grid gap-2',faq:'Passport photo questions'}, saved:{wrap:'border-amber-200 bg-amber-50/70',eyebrow:'text-amber-800',steps:'mt-3 grid gap-2 sm:grid-cols-2',step:'bg-white ring-1 ring-amber-200',num:'rounded-md bg-slate-800',tips:'mt-3 grid gap-2 sm:grid-cols-2',faq:'Questions about Saved'} }; const theme = THEMES[view] || THEMES.home;
   if (!guide) return null;
   return (
     <section aria-label={guide.title} className="mx-auto w-full max-w-5xl px-5 pb-10 pt-2 sm:px-8">
-      <div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-700">{guide.eyebrow}</p>
+      <div className={'rounded-[1.75rem] border p-5 shadow-sm sm:p-8 ' + theme.wrap}>
+        <p className={'text-[11px] font-bold uppercase tracking-[0.18em] ' + theme.eyebrow}>{guide.eyebrow}</p>
         <h2 className="mt-2 text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">{guide.title}</h2>
         <p className="mt-3 max-w-3xl text-[15px] leading-7 text-slate-600">{guide.intro}</p>
         <h3 className="mt-7 text-lg font-bold text-slate-900">{guide.stepsTitle}</h3>
-        <ol className="mt-3 grid gap-3 sm:grid-cols-2">
+        <ol className={theme.steps}>
           {guide.steps.map((step, i) => (
-            <li key={step} className="flex gap-3 rounded-2xl bg-slate-50 p-4 text-[14px] leading-6 text-slate-700">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-cyan-600 text-[13px] font-bold text-white">{i + 1}</span>
+            <li key={step} className={'flex gap-3 rounded-2xl p-4 ' + theme.step + ' text-[14px] leading-6 text-slate-700">
+              <span className={'flex h-7 w-7 shrink-0 items-center justify-center ' + theme.num + ' text-[13px] font-bold text-white">{i + 1}</span>
               <span>{step}</span>
             </li>
           ))}
         </ol>
         <h3 className="mt-7 text-lg font-bold text-slate-900">{guide.tipsTitle}</h3>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        <ul className={theme.tips}>
           {guide.tips.map((tip) => (
             <li key={tip} className="flex gap-2 text-[14px] leading-6 text-slate-600"><span aria-hidden="true" className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500" />{tip}</li>
           ))}
         </ul>
-        <h3 className="mt-7 text-lg font-bold text-slate-900">Common questions</h3>
+        <h3 className="mt-7 text-lg font-bold text-slate-900">{theme.faq}</h3>
         <div className="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-100">
           {guide.faqs.map(([q, a]) => (
             <details key={q} className="group px-4 py-3">
