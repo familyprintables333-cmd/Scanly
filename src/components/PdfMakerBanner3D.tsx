@@ -1,6 +1,6 @@
 export default function PdfMakerBanner3D({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 800 420" role="img" aria-label="Images turning into a PDF document in a folder" className={className} preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 800 420" role="img" aria-label="Images turning into a PDF document in a folder" className={'scanly-float ' + className} preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="pb-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#04202b"/><stop offset=".52" stopColor="#06394a"/><stop offset="1" stopColor="#0a6b74"/></linearGradient>
         <linearGradient id="pb-page" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffffff"/><stop offset=".62" stopColor="#eef7f8"/><stop offset="1" stopColor="#cfe5e8"/></linearGradient>
@@ -18,12 +18,12 @@ export default function PdfMakerBanner3D({ className = '' }: { className?: strin
       <circle cx="96" cy="62" r="86" fill="#14b8a6" opacity=".14"/><circle cx="724" cy="48" r="112" fill="#f59e0b" opacity=".12"/>
       <path d="M0 338 C180 292 330 366 520 326 C650 300 740 326 800 306 L800 420 L0 420 Z" fill="#03232e" opacity=".55"/>
       <ellipse cx="405" cy="356" rx="305" ry="30" fill="#02141b" opacity=".42"/>
-      <g fill="#a7f3ea"><circle cx="88" cy="116" r="4" opacity=".8"/><circle cx="690" cy="104" r="5" opacity=".7"/><circle cx="640" cy="64" r="3" opacity=".9"/><path d="M118 72 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z" opacity=".9"/><path d="M706 164 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" opacity=".8"/></g>
+      <g fill="#a7f3ea"><circle cx="88" cy="116" r="4" opacity=".8"/><circle cx="690" cy="104" r="5" opacity=".7"/><circle cx="640" cy="64" r="3" opacity=".9"/></g>
       <g filter="url(#pb-shadow)" transform="rotate(-9 168 222)">
         <rect x="82" y="118" width="172" height="214" rx="18" fill="url(#pb-page)"/>
         <rect x="82" y="118" width="172" height="214" rx="18" fill="url(#pb-gloss)"/>
         <rect x="100" y="136" width="136" height="126" rx="12" fill="url(#pb-photo)"/>
-        <circle cx="204" cy="168" r="17" fill="#ffd166"/><path d="M100 262 L152 196 L188 234 L210 210 L236 240 L236 262 Z" fill="#0b4f5c"/><path d="M100 262 L140 216 L176 252 L196 232 L236 262 Z" fill="#128091" opacity=".85"/>
+        <rect x="116" y="208" width="18" height="38" rx="4" fill="#38bdf8"/><rect x="144" y="188" width="18" height="58" rx="4" fill="#2563eb"/><rect x="172" y="168" width="18" height="78" rx="4" fill="#0d9488"/><rect x="200" y="196" width="18" height="50" rx="4" fill="#94a3b8"/><path d="M100 262 L140 216 L176 252 L196 232 L236 262 Z" fill="#128091" opacity=".85"/>
         <rect x="102" y="282" width="92" height="11" rx="5.5" fill="#b9d6da"/><rect x="102" y="304" width="62" height="11" rx="5.5" fill="#d3e7ea"/>
       </g>
       <path d="M258 178 C300 138 330 140 362 168" fill="none" stroke="#5eead4" strokeWidth="9" strokeLinecap="round" strokeDasharray="1 18"/>
