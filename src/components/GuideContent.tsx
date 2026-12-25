@@ -17,7 +17,7 @@ const GUIDES: Record<string, Guide> = {
       'Give each finished file a name you will recognise later, such as the sender, subject or date. A clear filename makes the document easier to find, easier to attach to a message, and less likely to be confused with an older version.',
     ],
     faqs: [
-      ['Which Scanly tool should I choose?', 'Start with the result you need. Scanner suits a single paper page that must look straight and readable, PDF Maker suits several images that belong in one file, and Passport Photo suits a portrait that needs a tidy background and passport proportions. If you are unsure, scan the page first, look at the preview, and then decide whether it needs more pages added.'],
+      ['Which Scanly tool should I choose?', 'Start with the result you need. Scanner suits a single paper page that must look straight and readable, PDF Maker suits several images that belong in one file, and Passport Photo suits a portrait that needs a tidy background and passport proportions, while the QR Code Scanner and Barcode Scanner read codes from the camera or from a picture and show the result ready to copy. If you are unsure, scan the page first, look at the preview, and then decide whether it needs more pages added.'],
       ['What makes a scan easy to read?', 'Even light, a flat page and a steady hand make the biggest difference. Keep the whole page inside the frame, avoid shadows falling across the text, and check small print in the preview before downloading. If a line looks faint, retake the picture closer to a window rather than trying to fix a dark image afterwards.'],
       ['Can I make a multi-page document?', 'Yes. Add each page in reading order, then check the sequence before creating the file. You can move pages up or down, rotate a page that came in sideways, and remove a duplicate without starting again. A quick scroll through the order at the end helps you spot a missing page while it is still easy to add.'],
     ],
@@ -90,7 +90,7 @@ const GUIDES: Record<string, Guide> = {
     intro: 'Saved gathers the scans, PDFs and passport photos you have finished, so related work is easy to pick up again. Open a file to check it, download another copy when you need to send it somewhere new, or clear out older versions you no longer need. Keeping filenames clear and removing duplicates as you go makes the list quick to scan, even after several weeks of paperwork.',
     stepsTitle: 'Using Saved well',
     steps: [
-      'Open Saved from the bottom of the screen whenever you need a finished scan, PDF or passport photo. Look for the filename and date first, then open the file to confirm it is the version you meant to send before you share it.',
+      'Open Saved from the menu at the top of the screen whenever you need a finished scan, PDF or passport photo. Look for the filename and date first, then open the file to confirm it is the version you meant to send before you share it.',
       'Download a fresh copy whenever a document needs to go to a new place, such as an application, an email or a printer. Checking the preview first takes only a moment and confirms every page is present and readable in the right order.',
       'Remove files you no longer need, especially older drafts and duplicates. A shorter, well-named list is easier to search, and clearing finished paperwork regularly means the documents that matter stand out when you come back to them later.',
     ],
@@ -101,7 +101,7 @@ const GUIDES: Record<string, Guide> = {
       'Clear out test scans and blurred retakes as soon as the good version is finished. Keeping only the final copy avoids sending the wrong file by mistake and keeps Saved feeling like a tidy folder rather than a drawer of drafts.',
     ],
     faqs: [
-      ['How do I find a finished file?', 'Open Saved from the bottom of the screen and look through the list by filename and date. Clear names make this much quicker, so it is worth naming each scan or PDF for its subject when you create it. Open the file to check the pages before you download or share it again.'],
+      ['How do I find a finished file?', 'Open Saved from the menu at the top of the screen and look through the list by filename and date. Clear names make this much quicker, so it is worth naming each scan or PDF for its subject when you create it. Open the file to check the pages before you download or share it again.'],
       ['Can I download a file again?', 'Yes. Open the file in Saved, check the preview to be sure it is the right version, and download another copy for your message, application or printer. This is useful when the same document is needed in more than one place, or when an earlier download has been mislaid.'],
       ['How do I remove a file I no longer need?', 'Use the remove option for that file in Saved, and take a moment to confirm you have chosen the right one before deleting it. Clearing duplicates and old drafts regularly keeps the list short, and it reduces the chance of sending an outdated version by mistake.'],
     ],
