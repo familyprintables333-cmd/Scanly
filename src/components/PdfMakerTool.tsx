@@ -200,7 +200,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved }: Props) {
               {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}
               Create PDF and download
             </button>
-            <p className="mt-3 text-center text-xs leading-5 text-slate-500">Your finished PDF is kept in My Documents on this device only. It is not uploaded to a server.</p>
+            <p className="mt-3 text-center text-xs leading-5 text-slate-500">Your finished PDF is ready to send, upload or print on this device only. It is not uploaded to a server.</p>
             {saved && <button type="button" onClick={onOpenSaved} className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3.5 font-bold text-white"><FolderOpen className="h-5 w-5" /> View My Documents</button>}
           </section>
         )}
