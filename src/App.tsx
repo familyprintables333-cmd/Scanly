@@ -99,7 +99,7 @@ export default function App() {
         {view === 'online-scanner' && (<><BackTop onBack={goHome} /><DocumentScannerTool onBackHome={goHome} embedded title="Online Document Image Scanner" eyebrow="Document image scanner" subtitle="Straighten the edges and lift the contrast for a clean page, ready to send or print." /></>)}
         {view === 'pdf-maker' && (<><BackTop onBack={goHome} /><PdfMakerTool onBack={goHome} onOpenSaved={() => navigate('saved')} embedded /></>)}
         {view === 'scan-to-pdf' && (<><BackTop onBack={goHome} /><PdfMakerTool onBack={goHome} onOpenSaved={() => navigate('saved')} embedded title="Scan Image to PDF" subtitle="Add page photos in reading order, name the file, and download one tidy PDF." /></>)}
-        {view === 'passport' && <PassportPhotoTool onBackHome={goHome} onOpenSaved={() => navigate('saved')} />}
+        {view === 'passport' && (<><BackTop onBack={goHome} /><PassportPhotoTool onBackHome={goHome} onOpenSaved={() => navigate('saved')} /></>)}
         {view === 'qr' && <CodeScannerTool mode="qr" onBack={goHome} />}
         {view === 'barcode' && <CodeScannerTool mode="barcode" onBack={goHome} />}
         {view === 'saved' && <SavedDocumentsTool onBack={goHome} onOpenScanner={() => navigate('scanner')} onOpenPdfMaker={() => navigate('pdf-maker')} />}
