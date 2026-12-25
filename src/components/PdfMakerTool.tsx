@@ -4,7 +4,7 @@ import { downloadBlob, isSupportedImageFile, loadOrientedImage, sanitizeFileName
 import { buildPdfBlob, saveDocument } from '../utils/savedDocuments'; import PdfMakerBanner3D from './PdfMakerBanner3D';
 
 interface PdfPage { id: string; src: string; label: string; }
-interface Props { onBack: () => void; onOpenSaved: () => void; }
+interface Props { onBack: () => void; onOpenSaved: () => void; title?: string; subtitle?: string; embedded?: boolean; }
 
 const DOWNLOAD_KEY = 'scanly_download_count';
 
@@ -43,7 +43,7 @@ async function rotatePage(src: string): Promise<string> {
   return canvas.toDataURL('image/jpeg', 0.88);
 }
 
-export default function PdfMakerTool({ onBack, onOpenSaved }: Props) {
+export default function PdfMakerTool({ onBack, onOpenSaved, title = 'PDF Maker', subtitle = 'Add page photos, arrange them in order, name the file, and download one tidy PDF.', embedded = false }: Props) {
   const [pages, setPages] = useState<PdfPage[]>([]);
   const [fileName, setFileName] = useState('Scanly-PDF');
   const [busy, setBusy] = useState(false);
@@ -144,7 +144,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved }: Props) {
             <div className="px-5 py-5 sm:px-7">
             <div>
               <h1 className="text-3xl font-black tracking-tight">PDF Maker</h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-teal-50/85">Turn images into one PDF by adding page photos in reading order, turning any sideways page the right way up, and removing duplicates as you go. Give the file a clear name, check the sequence once more, then download a single tidy document that is easy to attach, upload or print.</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-teal-50/85">{subtitle}</p>
             </div>
           </div>
         </div>
