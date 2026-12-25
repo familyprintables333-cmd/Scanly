@@ -410,8 +410,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
               Scan a Document Page
             </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed mb-8">
-              Capture receipts, forms, notes, or certificates with your camera or choose photos from your device — including iPhone HEIC files. Straighten and enhance each page, then download a clean PDF or JPG. Corners are detected automatically, so every page looks straight and clear.
-            </p>
+              Photograph receipts, forms, notes or certificates, or choose pictures already on your device.</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-md mx-auto">
               <button
@@ -432,8 +431,8 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
               </button>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1.5 text-[13px] font-bold text-sky-900 ring-1 ring-sky-100"><Scan className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" /> Auto Edge Detection</span><span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1.5 text-[13px] font-bold text-sky-900 ring-1 ring-sky-100"><SlidersHorizontal className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" /> Magic Colour &amp; Greyscale</span><span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1.5 text-[13px] font-bold text-sky-900 ring-1 ring-sky-100"><Layers className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" /> Multi-page PDF</span>
+            <div className="mt-8 grid gap-3 border-t border-slate-100 pt-6 text-left sm:grid-cols-3">
+              <span className="flex flex-col gap-1 rounded-2xl bg-blue-50 p-4 ring-1 ring-blue-100"><strong className="text-sm text-slate-900">Auto Edge Detection</strong><span className="text-[13px] leading-relaxed text-slate-600">Scanly finds the edges of the page for you, and you can still move them by hand.</span></span><span className="flex flex-col gap-1 rounded-2xl bg-teal-50 p-4 ring-1 ring-teal-100"><strong className="text-sm text-slate-900">Magic Colour and Greyscale</strong><span className="text-[13px] leading-relaxed text-slate-600">Brighten a dull page, or switch to greyscale for a clean black and white copy.</span></span><span className="flex flex-col gap-1 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-100"><strong className="text-sm text-slate-900">Multi-page PDF</strong><span className="text-[13px] leading-relaxed text-slate-600">Add as many pages as you need and download them together in one PDF file.</span></span>
             </div>
           </div>
         </div>
