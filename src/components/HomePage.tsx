@@ -13,7 +13,7 @@ const WHY = [
 const STEPS = [
   { num: '01', icon: Upload, title: 'Add your file', body: 'Choose a document to scan, images for a PDF, or a portrait for a passport photo.' },
   { num: '02', icon: SlidersHorizontal, title: 'Adjust it', body: 'Straighten the page, put images in order, or set the photo size and background.' },
-  { num: '03', icon: Download, title: 'Download it', body: 'Save the finished PDF or JPG. Your recent files stay under Saved, at the bottom of the screen.' },
+  { num: '03', icon: Download, title: 'Download it', body: 'Save the finished PDF or JPG. Give it a clear filename and open it once to confirm every page is present and readable before you send, upload or print it.' },
 ];
 
 export default function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpenScanner, onOpenSaved, onOpenQr = onOpenScanner, onOpenBarcode = onOpenScanner, onOpenImageScanner = onOpenScanner, onOpenOnlineScanner = onOpenScanner, onOpenScanToPdf = onOpenPdfMaker }: HomePageProps) {
