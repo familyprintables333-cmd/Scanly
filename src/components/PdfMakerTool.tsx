@@ -144,7 +144,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved }: Props) {
             <div className="px-5 py-5 sm:px-7">
             <div>
               <h1 className="text-3xl font-black tracking-tight">PDF Maker</h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-teal-50/85">Turn images into one PDF. Add pages, put them in the right order, name the file, then download it.</p></div>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-teal-50/85">Turn images into one PDF. Add pages, put them in the right order, name the file, then download it.</p>
             </div>
           </div>
         </div>
