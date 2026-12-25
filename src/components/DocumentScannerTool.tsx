@@ -38,7 +38,7 @@ import {
 } from '../utils/fileHelpers'; import { saveDocument } from '../utils/savedDocuments';
 
 interface DocumentScannerToolProps {
-  onBackHome: () => void;
+  onBackHome: () => void; title?: string; eyebrow?: string; subtitle?: string; embedded?: boolean;
 }
 
 const FILTER_OPTIONS: Array<{ id: EnhanceFilter; label: string; hint: string }> = [
@@ -48,7 +48,7 @@ const FILTER_OPTIONS: Array<{ id: EnhanceFilter; label: string; hint: string }> 
   { id: 'original', label: 'Original', hint: 'Natural photo tones' },
 ];
 
-export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
+export function DocumentScannerTool({ onBackHome, title = 'Scanner', eyebrow = 'Document scanner', subtitle = 'Scan a page, straighten it, and download a clean result ready to send or print.', embedded = false }: DocumentScannerToolProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [pages, setPages] = useState<ScannedPage[]>([]);
   const [activePageId, setActivePageId] = useState<string | null>(null);
@@ -330,7 +330,7 @@ export function DocumentScannerTool({ onBackHome }: DocumentScannerToolProps) {
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div className="min-w-0">
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-cyan-200">Document Scanner App · Free PDF Scanner</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Scan to PDF with a Professional Document Scanner</h1>
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-cyan-200">{eyebrow}</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Scan to PDF with a Professional Document Scanner</h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-slate-200">Turn paper pages into a polished PDF — capture, straighten and enhance each page, then save a file that is ready to share.</p>
           </div>
         </div>
