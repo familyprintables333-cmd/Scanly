@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ArrowLeft, Camera, CheckCircle2, ChevronDown, ChevronUp, Download, FileText, FolderOpen, ImagePlus, Loader2, Play, RotateCw, Trash2, X } from 'lucide-react';
 import { downloadBlob, isSupportedImageFile, loadOrientedImage, sanitizeFileName } from '../utils/fileHelpers';
-import { buildPdfBlob, saveDocument } from '../utils/savedDocuments';
+import { buildPdfBlob, saveDocument } from '../utils/savedDocuments'; import PdfMakerBanner3D from './PdfMakerBanner3D';
 
 interface PdfPage { id: string; src: string; label: string; }
 interface Props { onBack: () => void; onOpenSaved: () => void; }
@@ -140,7 +140,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved }: Props) {
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
         <div className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-violet-700 via-indigo-700 to-slate-900 p-6 text-white shadow-xl sm:p-8">
-          <div className="flex items-start gap-4">
+           
             <span className="rounded-2xl bg-white/15 p-3"><FileText className="h-8 w-8" /></span>
             <div>
               <h1 className="text-3xl font-black tracking-tight">PDF Maker</h1>
