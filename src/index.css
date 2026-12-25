@@ -208,10 +208,10 @@ input[type="range"].scanly-slider::-moz-range-thumb {
     opacity: 0;
   }
 }
-.scanly-sparkle {
-  animation: scanly-sparkle 2.8s ease-in-out infinite;
+.scanly-removed {
+  animation: scanly-removed 2.8s ease-in-out infinite;
 }
-@keyframes scanly-sparkle {
+@keyframes scanly-removed {
   0%,
   100% {
     opacity: 0.35;
@@ -226,7 +226,7 @@ input[type="range"].scanly-slider::-moz-range-thumb {
   .scanly-float,
   .scanly-float-delay,
   .scanly-float-slow,
-  .scanly-sparkle {
+  .scanly-removed {
     animation: none;
   }
   .scanly-doc-scan-line {
