@@ -56,8 +56,8 @@ const MENU: { view: AppView; label: string; icon: typeof Home }[] = [
   { view: 'saved', label: 'Saved', icon: FolderOpen },
   { view: 'guide', label: 'Scanly Guide', icon: BookOpen },
 ];
-function ToolIntro({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
-  return (<section className="mx-auto w-full max-w-3xl px-4 pt-6"><p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-700">{eyebrow}</p><h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">{title}</h1><p className="mt-3 max-w-2xl text-[15px] leading-7 text-slate-600">{text}</p></section>);
+function BackTop({ onBack }: { onBack: () => void }) {
+  return (<div className="mx-auto w-full max-w-3xl px-4 pt-5"><button type="button" onClick={onBack} aria-label="Back" className="inline-flex items-center gap-1 text-[14px] font-bold text-emerald-700"><ArrowLeft className="h-5 w-5" /> Back</button></div>);
 }
 export default function App() {
   const [view, setView] = useState<AppView>(() => viewFromPath(window.location.pathname));
