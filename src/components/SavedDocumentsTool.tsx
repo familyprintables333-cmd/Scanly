@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Download, Eye, FileText, FolderOpen, Loader2, Pencil, ScanLine, ShieldCheck, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Download, Eye, FileText, FolderOpen, Loader2, Pencil, ScanLine,  Trash2, X } from 'lucide-react';
 import { downloadBlob, sanitizeFileName } from '../utils/fileHelpers'; function dataUrlToBlob(dataUrl: string): Blob { const [header, base64] = dataUrl.split(','); const mime = header.match(/:(.*?);/)?.[1] || 'image/jpeg'; const binary = atob(base64 || ''); const bytes = new Uint8Array(binary.length); for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i); return new Blob([bytes], { type: mime }); }
 import { buildPdfBlob, deleteDocument, listDocuments, renameDocument, type SavedDocument } from '../utils/savedDocuments';
 
@@ -87,15 +87,10 @@ export default function SavedDocumentsTool({ onBack, onOpenScanner, onOpenPdfMak
           <div className="flex items-start gap-4">
             <span className="rounded-2xl bg-white/15 p-3"><FolderOpen className="h-8 w-8" /></span>
             <div>
-              <h1 className="text-3xl font-black tracking-tight">My Documents</h1>
+              <h1 className="text-2xl font-bold tracking-tight">Saved</h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-slate-200">Scans and PDFs you make in Scanly stay here, ready to open or download whenever you need them.</p>
             </div>
           </div>
-        </div>
-
-        <div className="mt-5 flex gap-3 rounded-2xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-950 ring-1 ring-emerald-200">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-          <p><strong>Saved on this device only.</strong> Your documents are not uploaded to a server, and no sign-up is needed. Clearing this browser's site data will remove them, so download anything important.</p>
         </div>
 
         {error && <div role="alert" className="mt-5 rounded-2xl bg-red-50 p-4 text-sm font-medium text-red-800 ring-1 ring-red-200">{error}</div>}
