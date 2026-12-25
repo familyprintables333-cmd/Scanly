@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BookOpen, FileImage, FilePlus2, FileScan, FolderOpen, Home, Image, Menu, QrCode, ScanBarcode, ScanLine, UserRound, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileImage, FilePlus2, FileScan, FolderOpen, Home, Image, Menu, QrCode, ScanBarcode, ScanLine, UserRound, X } from 'lucide-react';
 import HomePage from './components/HomePage';
 import { DocumentScannerTool } from './components/DocumentScannerTool';
 import PdfMakerTool from './components/PdfMakerTool';
@@ -95,10 +95,10 @@ export default function App() {
       <div className="pt-16">
         {view === 'home' && <HomePage onOpenScanner={() => navigate('scanner')} onOpenPdfMaker={() => navigate('pdf-maker')} onOpenPassport={() => navigate('passport')} onOpenSaved={() => navigate('saved')} onOpenQr={() => navigate('qr')} onOpenBarcode={() => navigate('barcode')} onOpenImageScanner={() => navigate('image-scanner')} onOpenOnlineScanner={() => navigate('online-scanner')} onOpenScanToPdf={() => navigate('scan-to-pdf')} />}
         {view === 'scanner' && <DocumentScannerTool onBackHome={goHome} />}
-        {view === 'image-scanner' && (<><ToolIntro eyebrow="Image scanner" title="Image Scanner" text="Turn a photo of a letter, receipt or form into a straight, readable scan. Choose an image or take a fresh photo, then adjust the corners and contrast below." /><DocumentScannerTool onBackHome={goHome} /></>)}
-        {view === 'online-scanner' && (<><ToolIntro eyebrow="Document image scanner" title="Online Document Image Scanner" text="Photograph a document or choose a page image, then straighten the edges and lift the contrast below for a clean page that is ready to send or print." /><DocumentScannerTool onBackHome={goHome} /></>)}
+        {view === 'image-scanner' && (<><BackTop onBack={goHome} /><DocumentScannerTool onBackHome={goHome} embedded title="Image Scanner" eyebrow="Image scanner" subtitle="Turn a photo of a letter, receipt or form into a straight, readable scan." /></>)}
+        {view === 'online-scanner' && (<><BackTop onBack={goHome} /><DocumentScannerTool onBackHome={goHome} embedded title="Online Document Image Scanner" eyebrow="Document image scanner" subtitle="Straighten the edges and lift the contrast for a clean page, ready to send or print." /></>)}
         {view === 'pdf-maker' && <PdfMakerTool onBack={goHome} onOpenSaved={() => navigate('saved')} />}
-        {view === 'scan-to-pdf' && (<><ToolIntro eyebrow="Scan to PDF" title="Scan Image to PDF" text="Add page photos, arrange them in reading order, name the file, and download one tidy PDF that is easy to attach, send and print." /><PdfMakerTool onBack={goHome} onOpenSaved={() => navigate('saved')} /></>)}
+        {view === 'scan-to-pdf' && (<><BackTop onBack={goHome} /><PdfMakerTool onBack={goHome} onOpenSaved={() => navigate('saved')} embedded title="Scan Image to PDF" subtitle="Add page photos in reading order, name the file, and download one tidy PDF." /></>)}
         {view === 'passport' && <PassportPhotoTool onBackHome={goHome} onOpenSaved={() => navigate('saved')} />}
         {view === 'qr' && <CodeScannerTool mode="qr" onBack={goHome} />}
         {view === 'barcode' && <CodeScannerTool mode="barcode" onBack={goHome} />}
