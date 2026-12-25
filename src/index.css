@@ -269,3 +269,8 @@ input[type="range"].scanly-slider::-moz-range-thumb {
 input[type="file"] {
   display: none !important;
 }
+
+/* Scanner and content polish: tidy sequence, no overlap on mobile */
+img, video, canvas { max-width: 100%; }
+section, footer { overflow-wrap: break-word; }
+@media (max-width: 640px) { h1 { line-height: 1.15; } button { max-width: 100%; } }
