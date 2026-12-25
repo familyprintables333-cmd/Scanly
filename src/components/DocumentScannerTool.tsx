@@ -325,7 +325,7 @@ export function DocumentScannerTool({ onBackHome, title = 'Scanner', eyebrow = '
             type="button"
             onClick={onBackHome}
             className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white backdrop-blur transition hover:bg-white/15"
-            aria-label="Back to home"
+            aria-label="Back to home" style={{ display: 'none' }}
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
