@@ -5,15 +5,15 @@ import { ArrowRight, CheckCircle2, FileText, ScanLine, ShieldCheck, Smartphone, 
 interface HomePageProps { onOpenScanner: () => void; onOpenPassport: () => void; onOpenPdfMaker?: () => void; onOpenSaved?: () => void; }
 
 const WHY = [
-  { icon: Zap, title: 'Guided, Not Complicated', body: 'Each tool follows a clear sequence, so you always know the next step.' },
-  { icon: ShieldCheck, title: 'Private by Design', body: 'Scans and PDFs you save stay on this device, not on a server.' },
-  { icon: Smartphone, title: 'Made for Mobile First', body: 'Use this scan app comfortably on phones, tablets and desktop, with large touch targets and a focused layout.' },
-  { icon: CheckCircle2, title: 'Ready to Use', body: 'Download one PDF containing every page, or save a JPG for printing, email and online submission.' },
+  { icon: Zap, title: 'Clear, step by step', body: 'Each tool guides you from start to finish, so you always know what to do next.' },
+  { icon: ShieldCheck, title: 'Private by design', body: 'Your scans and PDFs stay on your own device. They are not uploaded to a server.' },
+  { icon: Smartphone, title: 'Works well on your phone', body: 'Scanly is designed for phones first, and it works just as well on a tablet or computer.' },
+  { icon: CheckCircle2, title: 'Ready to send or print', body: 'Download all your pages in one PDF, or save a JPG that is ready to print or share.' },
 ];
 const STEPS = [
-  { num: '01', icon: Upload, title: 'Add Your File', body: 'Upload a document, several images for a PDF, or a portrait, or use your camera.' },
-  { num: '02', icon: SlidersHorizontal, title: 'Refine Every Detail', body: 'Straighten scanned pages, arrange images in order, or edit background of photo and set its size.' },
-  { num: '03', icon: Download, title: 'Save and Share', body: 'Download the finished PDF or JPG, and find scans and PDFs later in Saved on this device.' },
+  { num: '01', icon: Upload, title: 'Add your file', body: 'Choose a document to scan, images for a PDF, or a portrait for a passport photo.' },
+  { num: '02', icon: SlidersHorizontal, title: 'Adjust it', body: 'Straighten the page, put images in order, or set the photo size and background.' },
+  { num: '03', icon: Download, title: 'Download it', body: 'Save the finished PDF or JPG. Your recent files stay under Saved, at the bottom of the screen.' },
 ];
 
 export function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpenScanner, onOpenSaved: _onOpenSaved = onOpenScanner }: HomePageProps) {
@@ -27,7 +27,7 @@ export function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpe
           <AnimatedScanlyLogo alt="Scanly scan app logo for scanning documents to PDF and making passport size photos online" className="mx-auto h-24 w-24 rounded-[1.6rem] shadow-2xl shadow-black/35 ring-1 ring-white/25 sm:h-28 sm:w-28" />
           <p className="mt-6 text-xs font-extrabold uppercase tracking-[0.22em] text-cyan-200">Scanly · Scan App, PDF Maker &amp; Passport Photo Online</p>
           <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl">Scan, Prepare and Share — <span className="bg-gradient-to-r from-cyan-200 via-sky-300 to-emerald-200 bg-clip-text text-transparent">with a polished finish.</span></h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">Use this scan app to scan to PDF, combine images to PDF with the PDF maker, or make a passport size photo and edit background of photo in minutes — all in one browser workspace.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">Scan documents, turn images into a PDF, or make a passport photo, all from your phone.</p>
           <div className="mt-8 flex flex-col flex-wrap justify-center gap-3 sm:flex-row">
             <button onClick={onOpenScanner} className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 font-extrabold text-slate-950 shadow-xl shadow-black/20 transition hover:-translate-y-0.5 hover:bg-cyan-50"><ScanLine className="h-5 w-5" /> Start scanning <ArrowRight className="h-4 w-4" /></button>
             <button onClick={onOpenPassport} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 py-3.5 font-extrabold text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/15"><UserCheck className="h-5 w-5" /> Make a passport photo</button>             <button onClick={onOpenPdfMaker} className="inline-flex items-center justify-center gap-2 rounded-full bg-violet-700 px-6 py-3.5 font-semibold text-white shadow-lg shadow-violet-700/25 transition hover:bg-violet-800"><FilePlus2 className="h-5 w-5" /> Make a PDF</button>             
@@ -41,7 +41,7 @@ export function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpe
           <div className="p-6 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-700"><FileText className="h-4 w-4" /> Scan to PDF</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">Document Scanner</h2>
-            <p className="mt-3 leading-7 text-slate-600">Capture receipts, notes and ID cards, then combine pages into a clean, shareable PDF.</p>
+            <p className="mt-3 leading-7 text-slate-600">Photograph receipts, notes and ID cards, tidy each page, and save them together as one PDF.</p>
             <button type="button" onClick={onOpenScanner} aria-label="Open document scanner" className="absolute inset-0 rounded-[2rem] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/60" />
           </div>
         </article>
@@ -50,7 +50,7 @@ export function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpe
           <div className="p-6 sm:p-8">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.18em] text-blue-700"><UserCheck className="h-4 w-4" /> Passport photo online</p>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">Passport Photo Maker</h2>
-            <p className="mt-3 leading-7 text-slate-600">Choose a country size, replace the backdrop and download a single photo or a print-ready sheet.</p>
+            <p className="mt-3 leading-7 text-slate-600">Pick the size for your country, set a plain background, and download a print-ready photo.</p>
             <button type="button" onClick={onOpenPassport} aria-label="Create passport photo" className="absolute inset-0 rounded-[2rem] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/60" />
           </div>
         </article>
@@ -75,7 +75,7 @@ export function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpe
       <section className="relative mt-12 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#071426] via-[#0b2a52] to-sky-800 p-6 shadow-2xl shadow-sky-950/25 ring-1 ring-white/10 sm:p-10">
         <div className="max-w-2xl">
           <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-cyan-200">Why Scanly</p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Professional Tools, Without the Clutter</h2>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Simple tools for documents and photos</h2>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {WHY.map((w) => (
@@ -97,17 +97,17 @@ function PassportSizeBanner() { return (<div className="relative h-56 overflow-h
     <div role="img" aria-label="Document scanner app scanning a paper document to PDF with a blue scanning line" className="relative flex h-56 items-center justify-center overflow-hidden bg-gradient-to-br from-[#071426] via-[#0b2a52] to-sky-700 px-4 py-6 sm:h-64 sm:px-6">
       <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-16 h-44 w-44 rounded-full bg-sky-400/25 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -right-10 h-44 w-44 rounded-full bg-cyan-300/20 blur-3xl" />
-      <span aria-hidden="true" className="scanly-sparkle absolute left-[16%] top-[18%] text-lg text-cyan-200">✦</span>
-      <span aria-hidden="true" className="scanly-sparkle absolute bottom-[20%] right-[15%] text-sm text-sky-200 [animation-delay:-1.4s]">✦</span>
+      
+      
       <div className="relative [perspective:900px]">
         <div aria-hidden="true" className="absolute inset-0 translate-x-4 translate-y-2 rotate-[5deg] rounded-2xl bg-sky-100/70 shadow-[0_20px_38px_rgba(0,0,0,0.35)]" />
         <div className="scanly-float relative w-32 -rotate-3 rounded-2xl bg-white p-4 shadow-[0_26px_48px_rgba(0,0,0,0.55)] ring-1 ring-white/70 sm:w-36">
           <div className="h-2.5 w-2/3 rounded-full bg-slate-800/85" />
           <div className="mt-2 h-2 w-1/2 rounded-full bg-sky-400" />
-          <div className="relative mt-3 h-14 overflow-hidden rounded-xl bg-gradient-to-br from-sky-100 via-sky-200 to-cyan-100">
-            <span className="absolute right-3 top-2 block h-5 w-5 rounded-full bg-amber-300 shadow-[0_0_14px_rgba(252,211,77,0.9)]" />
-            <span className="absolute bottom-0 left-2 block h-9 w-14 bg-gradient-to-br from-sky-500 to-blue-700 [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
-            <span className="absolute bottom-0 right-1 block h-7 w-12 bg-gradient-to-br from-cyan-400 to-sky-600 [clip-path:polygon(50%_0,100%_100%,0_100%)]" />
+          <div className="relative mt-3 h-14 overflow-hidden rounded-xl bg-gradient-to-b from-slate-50 to-blue-50 ring-1 ring-slate-200/80">
+            <span className="absolute bottom-2 left-3 block h-5 w-3 rounded-t-md bg-sky-400" />
+            <span className="absolute bottom-2 left-8 block h-8 w-3 rounded-t-md bg-blue-600" />
+            <span className="absolute bottom-2 left-[52px] block h-11 w-3 rounded-t-md bg-cyan-500" /><span className="absolute bottom-2 left-[72px] block h-7 w-3 rounded-t-md bg-slate-300" />
           </div>
           <div className="mt-3 space-y-1.5">
             <div className="h-1.5 rounded-full bg-slate-200" />
