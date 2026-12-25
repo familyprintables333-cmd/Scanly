@@ -143,7 +143,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved, title = 'PDF Maker',
            
             <div className="px-5 py-5 sm:px-7">
             <div>
-              <h1 className="text-3xl font-black tracking-tight">PDF Maker</h1>
+              <h1 className="text-3xl font-black tracking-tight">{title}</h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-teal-50/85">{subtitle}</p>
             </div>
           </div>
