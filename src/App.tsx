@@ -8,7 +8,7 @@ import SavedDocumentsTool from './components/SavedDocumentsTool';
 import { LegalPage } from './components/LegalPage';
 import { SiteFooter } from './components/SiteFooter';
 import { ScanlyGuidePage } from './components/GuideContent';
-import { AnimatedScanlyLogo } from './components/AnimatedScanlyLogo';
+import { ASSETS } from './constants/assets';
 import { CodeScannerTool } from './components/CodeScannerTool';
 type AppView = 'home' | 'scanner' | 'image-scanner' | 'online-scanner' | 'pdf-maker' | 'scan-to-pdf' | 'passport' | 'qr' | 'barcode' | 'saved' | 'guide' | 'privacy' | 'terms';
 const SITE = 'https://scanly-personal-28ca.vercel.app';
@@ -71,7 +71,7 @@ export default function App() {
       <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-[0_1px_12px_rgba(15,23,42,0.05)] backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4">
           <button type="button" onClick={goHome} aria-label="Scanly home" className="flex items-center gap-2.5">
-            <AnimatedScanlyLogo size={42} />
+            <img src={ASSETS.scanlyLogo} alt="Scanly" className="h-11 w-11 rounded-xl object-contain" />
             <span className="text-left leading-tight"><span className="block text-[19px] font-extrabold tracking-tight text-slate-900">Scanly</span><span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-700">by Zeenix</span></span>
           </button>
           <button type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen} className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-sm transition hover:bg-emerald-50"><Menu className="h-5 w-5" /></button>
@@ -82,7 +82,7 @@ export default function App() {
           <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="absolute inset-0 h-full w-full bg-slate-950/45" />
           <aside className="absolute right-0 top-0 flex h-full w-[86%] max-w-xs flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <span className="flex items-center gap-2.5"><AnimatedScanlyLogo size={38} /><span className="text-[18px] font-extrabold tracking-tight">Scanly</span></span>
+              <span className="flex items-center gap-2.5"><img src={ASSETS.scanlyLogo} alt="Scanly" className="h-10 w-10 rounded-xl object-contain" /><span className="text-[18px] font-extrabold tracking-tight">Scanly</span></span>
               <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700"><X className="h-5 w-5" /></button>
             </div>
             <nav aria-label="Main" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
