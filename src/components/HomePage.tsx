@@ -5,15 +5,15 @@ import { ArrowRight, CheckCircle2, FileText, ScanLine, ShieldCheck, Smartphone, 
 interface HomePageProps { onOpenScanner: () => void; onOpenPassport: () => void; onOpenPdfMaker?: () => void; onOpenSaved?: () => void; onOpenQr?: () => void; onOpenBarcode?: () => void; onOpenImageScanner?: () => void; onOpenOnlineScanner?: () => void; onOpenScanToPdf?: () => void; onOpenQr?: () => void; onOpenBarcode?: () => void; onOpenImageScanner?: () => void; onOpenOnlineScanner?: () => void; onOpenScanToPdf?: () => void; }
 
 const WHY = [
-  { icon: Zap, title: 'Clear, step by step', body: 'Each tool guides you from start to finish, so you always know what to do next.' },
-  { icon: ShieldCheck, title: 'Clean, careful results', body: 'Straight edges, even contrast and a tidy background make finished pages look considered and professional. Check every preview before downloading, adjust a corner or a colour where the tool allows it, and send a result that reads clearly on screen and in print.' },
-  { icon: Smartphone, title: 'Works well on your phone', body: 'Scanly is designed for phones first, and it works just as well on a tablet or computer.' },
-  { icon: CheckCircle2, title: 'Ready to send or print', body: 'Download all your pages in one PDF, or save a JPG that is ready to print or share.' },
+  { icon: Zap, title: 'Clear, step by step', body: 'Each tool in this document scanner guides you from start to finish, so you always know what comes next.' },
+  { icon: ShieldCheck, title: 'Clean, careful results', body: 'Smart image cleanup helps create straight edges, even contrast, and a tidy background, so finished pages look polished and professional. Check every preview before downloading, adjust a corner or a color where the tool allows it, and send a result that reads clearly on screen and in print.' },
+  { icon: Smartphone, title: 'Works well on your phone', body: 'This scan app is designed for phones first, and it works just as smoothly on a tablet or computer.' },
+  { icon: CheckCircle2, title: 'Ready to send or print', body: 'Download all your scanned pages in one tidy PDF, or save a passport size photo as a JPG that is ready to print or share.' },
 ];
 const STEPS = [
-  { num: '01', icon: Upload, title: 'Add your file', body: 'Choose a document to scan, images for a PDF, or a portrait for a passport photo.' },
-  { num: '02', icon: SlidersHorizontal, title: 'Adjust it', body: 'Straighten the page, put images in order, or set the photo size and background.' },
-  { num: '03', icon: Download, title: 'Download it', body: 'Save the finished PDF or JPG. Give it a clear filename and open it once to confirm every page is present and readable before you send, upload or print it.' },
+  { num: '01', icon: Upload, title: 'Add your file', body: 'Choose a document for the document scanner, images for a PDF, or a portrait for your passport photo online.' },
+  { num: '02', icon: SlidersHorizontal, title: 'Adjust it', body: 'Use the modern editing tools to straighten each page, put images in order, or set the photo size and background.' },
+  { num: '03', icon: Download, title: 'Download it', body: 'Save the finished PDF or JPG from this scan app, and give it a clear filename and open it once to confirm every page is present and readable before you send, upload or print it.' },
 ];
 
 export default function HomePage({ onOpenScanner, onOpenPassport, onOpenPdfMaker = onOpenScanner, onOpenSaved, onOpenQr = onOpenScanner, onOpenBarcode = onOpenScanner, onOpenImageScanner = onOpenScanner, onOpenOnlineScanner = onOpenScanner, onOpenScanToPdf = onOpenPdfMaker }: HomePageProps) {
