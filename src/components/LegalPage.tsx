@@ -24,7 +24,7 @@ export function LegalPage({ type, onBackHome }: LegalPageProps) {
           {isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}
         </h1>
         <p className="text-sm text-slate-500 pb-6 mb-6 border-b border-slate-100">
-          Scanly by Zeenix Technologies · Last updated December 2026
+          Scanly by Zeenix Technologies · Contact: zeenixtechnologies@gmail.com · Last updated December 2026
         </p>
 
         {isPrivacy ? (
