@@ -62,7 +62,7 @@ export default function SavedDocumentsTool({ onBack, onOpenScanner, onOpenPdfMak
       setPreview((current) => current?.id === doc.id ? updated : current);
       setEditingId(null);
     } catch {
-      setError('The new name could not be saved on this device.');
+      setError('The new name could not be saved.');
     }
   };
 
