@@ -21,7 +21,7 @@ export function newDocumentId(): string {
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) {
-      reject(new Error('This browser does not support saving documents inside the app.'));
+      reject(new Error('Saving documents in Scanly is not supported here.'));
       return;
     }
     const request = indexedDB.open(DB_NAME, 1);
