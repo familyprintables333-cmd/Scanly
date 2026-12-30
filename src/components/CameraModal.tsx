@@ -50,7 +50,7 @@ export function CameraModal({
         if (!cancelled) {
           setStatus('error');
           setErrorMessage(
-            'Camera preview is not supported in this browser. You can upload a photo directly from your device instead.'
+            'Camera preview is not supported here. You can upload a photo instead.'
           );
         }
         return;
@@ -84,7 +84,7 @@ export function CameraModal({
         if (!cancelled) {
           setStatus('error');
           setErrorMessage(
-            'Camera access is unavailable or was blocked. Allow camera permission in your browser settings, or upload a photo from your device.'
+            'Camera access is unavailable or was blocked. Allow camera permission in your settings, or upload a photo instead.'
           );
         }
       }
