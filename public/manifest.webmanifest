@@ -1,7 +1,7 @@
 {
   "name": "Scanly — Document Scanner & Passport Photo",
   "short_name": "Scanly",
-  "description": "Scan documents to PDF and create a passport size photo online with Scanly, a free PDF scanner and document scanner app in your browser.",
+  "description": "Scan documents to PDF and create a passport size photo online with Scanly, a free PDF scanner and document scanner app.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
