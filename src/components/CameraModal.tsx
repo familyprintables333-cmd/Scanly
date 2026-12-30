@@ -206,7 +206,7 @@ export function CameraModal({
               className="inline-flex items-center justify-center gap-2 w-full min-h-[48px] px-5 rounded-2xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors"
             >
               <Upload className="w-4 h-4" />
-              <span>Upload Photo from Device</span>
+              <span>Upload Photo</span>
             </button>
           </div>
         )}
