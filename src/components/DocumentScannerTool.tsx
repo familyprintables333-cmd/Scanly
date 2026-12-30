@@ -410,7 +410,7 @@ export function DocumentScannerTool({ onBackHome, title = 'Scanner', eyebrow = '
               Scan a Document Page
             </h2>
             <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-relaxed mb-8">
-              Photograph receipts, forms, notes or certificates, or choose pictures already on your device.</p>
+              Photograph receipts, forms, notes or certificates, or choose pictures you have already saved.</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-md mx-auto">
               <button
