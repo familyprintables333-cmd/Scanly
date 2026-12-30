@@ -29,7 +29,7 @@ export default function SavedDocumentsTool({ onBack, onOpenScanner, onOpenPdfMak
     try {
       setDocuments(await listDocuments());
     } catch {
-      setError('Saved documents could not be opened in this browser. Your downloaded files are not affected.');
+      setError('Saved documents could not be opened. Your downloaded files are not affected.');
     } finally {
       setLoading(false);
     }
@@ -101,7 +101,7 @@ export default function SavedDocumentsTool({ onBack, onOpenScanner, onOpenPdfMak
           <section className="mt-6 rounded-[2rem] bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 sm:p-8">
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-slate-100 text-slate-600"><FolderOpen className="h-8 w-8" /></span>
             <h2 className="mt-4 text-xl font-extrabold text-slate-900">Nothing saved yet</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Scan a document or turn images into a PDF, and it will appear here on this device.</p>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Scan a document or turn images into a PDF, and it will appear here.</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <button type="button" onClick={onOpenScanner} className="flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 py-3.5 font-bold text-white"><ScanLine className="h-5 w-5" /> Scan a document</button>
               <button type="button" onClick={onOpenPdfMaker} className="flex items-center justify-center gap-2 rounded-2xl bg-violet-700 px-5 py-3.5 font-bold text-white"><FileText className="h-5 w-5" /> Make a PDF</button>
