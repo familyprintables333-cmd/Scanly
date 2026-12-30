@@ -100,7 +100,7 @@ export async function saveDocument(input: {
   } catch (error) {
     const name = error instanceof DOMException ? error.name : '';
     if (name === 'QuotaExceededError') {
-      throw new Error('This device does not have enough space to save this document inside Scanly. Download the PDF now, then delete an older saved document and try again.');
+      throw new Error('There is not enough space to save this document in Scanly. Download the PDF now, then delete an older saved document and try again.');
     }
     throw new Error('This document could not be saved inside Scanly. Please download the PDF so you keep a copy.');
   }
