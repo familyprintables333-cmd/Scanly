@@ -135,7 +135,7 @@ export default function SavedDocumentsTool({ onBack, onOpenScanner, onOpenPdfMak
                 </div>
                 {confirmDeleteId === doc.id ? (
                   <div className="mt-4 rounded-2xl bg-red-50 p-4 ring-1 ring-red-200">
-                    <p className="text-sm font-semibold text-red-900">Delete “{doc.name}” from this device?</p>
+                    <p className="text-sm font-semibold text-red-900">Delete “{doc.name}”?</p>
                     <div className="mt-3 flex gap-2">
                       <button type="button" onClick={() => void remove(doc)} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white">Delete</button>
                       <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-700 ring-1 ring-slate-200">Keep it</button>
