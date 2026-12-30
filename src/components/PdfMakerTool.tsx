@@ -96,7 +96,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved, title = 'PDF Maker',
       const count = Number(localStorage.getItem(DOWNLOAD_KEY) || '0');
       localStorage.setItem(DOWNLOAD_KEY, String(count + 1));
     } catch { /* download still works if storage is unavailable */ }
-    setMessage(`${name} is ready. It is ready to send, upload or print.`);
+    setMessage(`${name} is ready to send, upload or print.`);
   };
 
   const createPdf = async () => {
@@ -214,7 +214,7 @@ export default function PdfMakerTool({ onBack, onOpenSaved, title = 'PDF Maker',
               <button type="button" aria-label="Close" onClick={() => setShowRewarded(false)} className="rounded-full bg-slate-100 p-2 text-slate-600"><X className="h-5 w-5" /></button>
             </div>
             <h2 className="mt-4 text-xl font-extrabold text-slate-900">Your PDF is ready</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">Ads are not available right now, so you can continue straight to your download. The file is also saved in My Documents on this device.</p>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Ads are not available right now, so you can continue straight to your download. The file is also saved in My Documents.</p>
             <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">{pending.name} · PDF</p>
             <button type="button" onClick={() => { const item = pending; setShowRewarded(false); setPending(null); finishDownload(item.blob, item.name); }} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-700 px-5 py-4 font-extrabold text-white"><Download className="h-5 w-5" /> Continue to download</button>
           </div>
